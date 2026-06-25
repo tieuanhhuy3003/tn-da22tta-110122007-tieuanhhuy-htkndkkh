@@ -1,0 +1,46 @@
+# Dependency directories
+node_modules/
+**/node_modules/
+
+# Environment files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+**/.env
+**/.env.*
+
+# Build outputs
+build/
+dist/
+**/build/
+**/dist/
+
+# Python virtual environment and cache
+venv/
+.venv/
+env/
+**/venv/
+**/env/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Local log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+**/*.log
+
+# OS generated files
+.DS_Store
+.DS_Store?
+ehthumbs.db
+Thumbs.db
+
+# Recommendation SVD model files
+recommendation-system/model.pkl
+recommendation-system/model_metadata.json
