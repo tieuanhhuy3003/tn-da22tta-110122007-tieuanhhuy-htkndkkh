@@ -41,14 +41,14 @@ const AdminEnrollments: React.FC = () => {
     }
   };
 
-  const loadEnrollments = async () => {
+  const loadEnrollments = async (courseId?: string, statusVal?: string) => {
     try {
       setLoading(true);
       const response = await api.get('/admin/enrollments', {
         params: {
           search: search || undefined,
-          course_id: filterCourse || undefined,
-          status: filterStatus || undefined
+          course_id: courseId !== undefined ? (courseId || undefined) : (filterCourse || undefined),
+          status: statusVal !== undefined ? (statusVal || undefined) : (filterStatus || undefined)
         }
       });
       setEnrollments(response.data);
@@ -81,22 +81,22 @@ const AdminEnrollments: React.FC = () => {
 
   const getStatusBadge = (status: string) => {
     switch (status) {
+      case 'chờ_xác_nhận':
+        return (
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+            Chờ xác nhận
+          </span>
+        );
       case 'đã_đăng_ký':
         return (
-          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-850">
             Đã đăng ký
           </span>
         );
-      case 'đang_học':
+      case 'từ_chối':
         return (
-          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800">
-            Đang học
-          </span>
-        );
-      case 'hoàn_thành':
-        return (
-          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-            Hoàn thành
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">
+            Từ chối
           </span>
         );
       default:
@@ -130,8 +130,11 @@ const AdminEnrollments: React.FC = () => {
           <select
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent bg-white transition duration-200"
             value={filterCourse}
-            onChange={(e) => setFilterCourse(e.target.value)}
-            onChangeCapture={() => loadEnrollments()}
+            onChange={(e) => {
+              const val = e.target.value;
+              setFilterCourse(val);
+              loadEnrollments(val, undefined);
+            }}
           >
             <option value="">Tất cả khóa học</option>
             {courses.map((course) => (
@@ -145,13 +148,16 @@ const AdminEnrollments: React.FC = () => {
           <select
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent bg-white transition duration-200"
             value={filterStatus}
-            onChange={(e) => setFilterStatus(e.target.value)}
-            onChangeCapture={() => loadEnrollments()}
+            onChange={(e) => {
+              const val = e.target.value;
+              setFilterStatus(val);
+              loadEnrollments(undefined, val);
+            }}
           >
             <option value="">Tất cả trạng thái</option>
+            <option value="chờ_xác_nhận">Chờ xác nhận</option>
             <option value="đã_đăng_ký">Đã đăng ký</option>
-            <option value="đang_học">Đang học</option>
-            <option value="hoàn_thành">Hoàn thành</option>
+            <option value="từ_chối">Từ chối</option>
           </select>
         </div>
       </div>
@@ -192,9 +198,9 @@ const AdminEnrollments: React.FC = () => {
                           value={enrollment.status}
                           onChange={(e) => handleStatusChange(enrollment.enrollment_id, e.target.value)}
                         >
+                          <option value="chờ_xác_nhận">Chờ xác nhận</option>
                           <option value="đã_đăng_ký">Đã đăng ký</option>
-                          <option value="đang_học">Đang học</option>
-                          <option value="hoàn_thành">Hoàn thành</option>
+                          <option value="từ_chối">Từ chối</option>
                         </select>
                       </td>
                     </tr>

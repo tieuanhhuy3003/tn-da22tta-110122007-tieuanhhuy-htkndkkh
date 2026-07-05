@@ -79,4 +79,19 @@ async function deleteMyRating(req, res) {
   }
 }
 
-module.exports = { add, getByCourse, getMyRating, deleteMyRating };
+/**
+ * GET /api/ratings/featured
+ * Lấy danh sách đánh giá nổi bật (rating >= 4).
+ */
+async function getFeatured(req, res) {
+  try {
+    const limit = req.query.limit ? parseInt(req.query.limit) : 6;
+    const ratings = await Rating.getFeaturedRatings(limit);
+    return res.json(ratings);
+  } catch (err) {
+    console.error('[RatingController] getFeatured error:', err);
+    return res.status(500).json({ message: 'Lỗi server khi lấy đánh giá nổi bật' });
+  }
+}
+
+module.exports = { add, getByCourse, getMyRating, deleteMyRating, getFeatured };

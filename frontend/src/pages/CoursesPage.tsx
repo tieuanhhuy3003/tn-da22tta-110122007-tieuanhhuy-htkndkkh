@@ -15,6 +15,7 @@ const CoursesPage: React.FC = () => {
   const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
   const [major_id, setMajorId] = useState(searchParams.get('major_id') || '');
   const [difficulty, setDifficulty] = useState(searchParams.get('difficulty') || '');
+  const [price_type, setPriceType] = useState(searchParams.get('price_type') || '');
   const [error, setError] = useState('');
 
   const fetchMajors = async () => {
@@ -30,7 +31,7 @@ const CoursesPage: React.FC = () => {
     try {
       setError('');
       const response = await api.get('/courses', {
-        params: { search, major_id, difficulty }
+        params: { search, major_id, difficulty, price_type }
       });
       setCourses(response.data);
     } catch (err: any) {
@@ -65,8 +66,9 @@ const CoursesPage: React.FC = () => {
     if (search) params.set('search', search);
     if (major_id) params.set('major_id', major_id);
     if (difficulty) params.set('difficulty', difficulty);
+    if (price_type) params.set('price_type', price_type);
     setSearchParams(params);
-  }, [search, major_id, difficulty, setSearchParams]);
+  }, [search, major_id, difficulty, price_type, setSearchParams]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -86,14 +88,18 @@ const CoursesPage: React.FC = () => {
     setDifficulty(e.target.value);
   };
 
-  const hasFiltersActive = search.trim() !== '' || major_id !== '' || difficulty !== '';
+  const handlePriceTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setPriceType(e.target.value);
+  };
+
+  const hasFiltersActive = search.trim() !== '' || major_id !== '' || difficulty !== '' || price_type !== '';
 
   return (
     <div className="space-y-8">
       {/* Search & Filter Bar (Sticky at Top) */}
       <div className="sticky top-16 z-30 bg-white py-4 -mx-4 px-4 border-b border-slate-200/60 shadow-sm">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-slate-50 border border-slate-200 p-4 rounded-none space-y-3">
+          <div className="bg-white border border-slate-200 p-4 rounded-none space-y-3 shadow-sm">
             {/* Row 1: Search Form + Dropdowns */}
             <form onSubmit={handleSearchSubmit} className="flex flex-col md:flex-row gap-3">
               <div className="flex-grow flex gap-2">
@@ -112,7 +118,7 @@ const CoursesPage: React.FC = () => {
                 </button>
               </div>
               
-              <div className="grid grid-cols-2 gap-3 md:w-[400px] flex-shrink-0">
+              <div className="grid grid-cols-3 gap-3 md:w-[550px] flex-shrink-0">
                 <select
                   className="w-full px-3 py-2.5 border border-slate-300 rounded-none text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-accent bg-white"
                   value={major_id}
@@ -135,6 +141,16 @@ const CoursesPage: React.FC = () => {
                   <option value="cơ bản">Cơ bản</option>
                   <option value="trung cấp">Trung cấp</option>
                   <option value="nâng cao">Nâng cao</option>
+                </select>
+                
+                <select
+                  className="w-full px-3 py-2.5 border border-slate-300 rounded-none text-sm text-slate-800 focus:outline-none focus:ring-1 focus:ring-accent bg-white"
+                  value={price_type}
+                  onChange={handlePriceTypeChange}
+                >
+                  <option value="">Tất cả học phí</option>
+                  <option value="free">Miễn phí</option>
+                  <option value="paid">Có phí</option>
                 </select>
               </div>
             </form>

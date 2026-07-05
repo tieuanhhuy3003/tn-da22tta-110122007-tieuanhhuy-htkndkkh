@@ -74,4 +74,4 @@ python app.py
 
 ## API Testing
 
-Use tools like Postman or curl with the endpoints described in docs/API_DOCUMENTATION.md.
+Use tools like Postman or curl with the endpoints described in Guide/API_DOCUMENTATION.md.

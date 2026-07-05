@@ -3,8 +3,8 @@ const Rating = require('../models/Rating');
 
 async function getAll(req, res) {
   try {
-    const { search, major_id, difficulty, sort, limit } = req.query;
-    const courses = await Course.getAll({ search, major_id, difficulty, sort, limit });
+    const { search, major_id, difficulty, sort, limit, price_type } = req.query;
+    const courses = await Course.getAll({ search, major_id, difficulty, sort, limit, price_type });
     return res.json(courses);
   } catch (err) {
     console.error('Error:', err);

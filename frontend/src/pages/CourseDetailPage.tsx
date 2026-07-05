@@ -13,6 +13,7 @@ const CourseDetailPage: React.FC = () => {
   const [rating, setRating] = useState(5);
   const [review, setReview] = useState('');
   const [enrolled, setEnrolled] = useState(false);
+  const [enrollmentStatus, setEnrollmentStatus] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [ratingSuccess, setRatingSuccess] = useState('');
   const [existingRating, setExistingRating] = useState<any>(null);
@@ -20,6 +21,7 @@ const CourseDetailPage: React.FC = () => {
   // Key để force re-render RecommendedCourses sau khi có rating mới
   const [recommendKey, setRecommendKey] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
+  const [showEnrollSuccessModal, setShowEnrollSuccessModal] = useState(false);
 
   // Kiểm tra trạng thái yêu thích từ database khi load trang
   useEffect(() => {
@@ -80,8 +82,14 @@ const CourseDetailPage: React.FC = () => {
       if (user) {
         try {
           const response = await api.get('/enrollments');
-          const isEnrolled = response.data.some((e: any) => e.course_id === parseInt(id!));
-          setEnrolled(isEnrolled);
+          const found = response.data.find((e: any) => e.course_id === parseInt(id!));
+          if (found) {
+            setEnrolled(true);
+            setEnrollmentStatus(found.status ? found.status.replace(/_/g, ' ') : '');
+          } else {
+            setEnrolled(false);
+            setEnrollmentStatus(null);
+          }
         } catch (err) { /* bỏ qua */ }
       }
     };
@@ -122,7 +130,7 @@ const CourseDetailPage: React.FC = () => {
       }
       // Loại bỏ trùng lặp nếu khóa học đã tồn tại trong lịch sử
       list = list.filter((item: any) => item && item.course_id !== course.course_id);
-      
+
       // Thêm khóa học vừa xem vào đầu danh sách
       list.unshift({
         course_id: course.course_id,
@@ -135,21 +143,35 @@ const CourseDetailPage: React.FC = () => {
         major_name: course.major_name,
         students_count: course.students_count
       });
-      
+
       // Giới hạn tối đa 4 khóa học đã xem gần nhất
       list = list.slice(0, 4);
-      
+
       localStorage.setItem(key, JSON.stringify(list));
     }
   }, [course, user]);
+
+  // Tự động cuộn đến phần đánh giá nếu URL có hash #reviews
+  useEffect(() => {
+    if (window.location.hash === '#reviews' && course) {
+      const timer = setTimeout(() => {
+        const element = document.getElementById('reviews');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [course]);
 
   const enroll = async () => {
     try {
       setSubmitting(true);
       await api.post('/enrollments', { course_id: id });
-      alert('Đăng ký khóa học thành công!');
       setEnrolled(true);
+      setEnrollmentStatus(Number(course.price || 0) === 0 ? 'đã đăng ký' : 'chờ xác nhận');
       setShowPaymentModal(false);
+      setShowEnrollSuccessModal(true);
     } catch (err: any) {
       alert('Đăng ký thất bại');
     } finally {
@@ -246,7 +268,7 @@ const CourseDetailPage: React.FC = () => {
           {/* Rating & Price Info Bar */}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800">
             <div>
-              Đánh giá: <strong className="text-slate-900">{Number(course.rating_avg ?? 0).toFixed(1)}/5</strong> 
+              Đánh giá: <strong className="text-slate-900">{Number(course.rating_avg ?? 0).toFixed(1)}/5</strong>
               <span className="text-slate-400"> ({course.students_count} học viên)</span>
             </div>
             <div className="hidden sm:block text-slate-300">|</div>
@@ -258,16 +280,32 @@ const CourseDetailPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             {user ? (
               !enrolled ? (
-                <button 
-                  className="bg-accent hover:bg-accent-hover text-white font-bold px-6 py-2.5 rounded-lg text-sm transition" 
+                <button
+                  className="bg-accent hover:bg-accent-hover text-white font-bold px-6 py-2.5 rounded-lg text-sm transition"
                   onClick={() => setShowPaymentModal(true)}
                 >
                   Đăng ký khóa học
                 </button>
+              ) : enrollmentStatus === 'chờ xác nhận' ? (
+                <span className="bg-amber-50 text-amber-800 border border-amber-200 px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-1.5">
+                  <span>⏳</span> Đang chờ duyệt
+                </span>
+              ) : enrollmentStatus === 'từ chối' ? (
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                  <span className="bg-rose-50 text-rose-800 border border-rose-200 px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-1.5">
+                    <span>✕</span> Đăng ký bị từ chối
+                  </span>
+                  <button
+                    className="bg-accent hover:bg-accent-hover text-white font-bold px-5 py-2 rounded-lg text-xs transition"
+                    onClick={() => setShowPaymentModal(true)}
+                  >
+                    Đăng ký lại
+                  </button>
+                </div>
               ) : (
-                <button className="bg-emerald-600 text-white font-bold px-6 py-2.5 rounded-lg text-sm cursor-not-allowed" disabled>
-                  Đã đăng ký
-                </button>
+                <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 px-5 py-2.5 rounded-lg text-sm font-semibold flex items-center gap-1.5">
+                  <span>✓</span> Đã đăng ký
+                </span>
               )
             ) : (
               <Link to="/login" className="inline-block border border-accent hover:bg-accent/5 text-accent font-bold px-6 py-2.5 rounded-lg text-sm transition">
@@ -277,11 +315,10 @@ const CourseDetailPage: React.FC = () => {
 
             <button
               onClick={toggleFavorite}
-              className={`flex items-center gap-2 px-5 py-2.5 text-sm font-bold border transition duration-200 ${
-                isFavorited
+              className={`flex items-center gap-2 px-5 py-2.5 text-sm font-bold border transition duration-200 ${isFavorited
                   ? 'border-rose-500 bg-rose-50/10 text-rose-500 hover:bg-rose-50/20'
                   : 'border-slate-300 hover:border-slate-400 text-slate-700 hover:bg-slate-50'
-              }`}
+                }`}
             >
               {isFavorited ? (
                 <>
@@ -304,7 +341,7 @@ const CourseDetailPage: React.FC = () => {
           <hr className="border-slate-200 my-6" />
 
           {/* Ratings Section */}
-          <div className="space-y-4">
+          <div id="reviews" className="space-y-4">
             <h3 className="text-base font-bold text-slate-800">Đánh giá từ học viên</h3>
             {course.ratings && course.ratings.length === 0 && (
               <p className="text-slate-400 text-xs italic">Chưa có đánh giá nào cho khóa học này.</p>
@@ -371,7 +408,7 @@ const CourseDetailPage: React.FC = () => {
                   />
                 </div>
               </div>
-              
+
               <div className="flex gap-2">
                 <button
                   className="bg-slate-900 hover:bg-accent text-white font-bold px-4 py-2 rounded-none text-xs transition cursor-pointer"
@@ -381,8 +418,8 @@ const CourseDetailPage: React.FC = () => {
                   {submitting
                     ? 'Đang lưu...'
                     : existingRating
-                    ? 'Cập nhật đánh giá'
-                    : 'Gửi đánh giá'}
+                      ? 'Cập nhật đánh giá'
+                      : 'Gửi đánh giá'}
                 </button>
                 {existingRating && (
                   <button
@@ -423,13 +460,13 @@ const CourseDetailPage: React.FC = () => {
                 to { opacity: 1; transform: scale(1); }
               }
             `}</style>
-            
+
             <div className="flex justify-between items-center pb-2 border-b border-slate-200">
               <h4 className="text-base font-bold text-slate-800">
                 {Number(course.price || 0) === 0 ? 'Xác Nhận Đăng Ký' : 'Thông Tin Thanh Toán'}
               </h4>
-              <button 
-                className="text-slate-400 hover:text-slate-655 text-xl font-bold cursor-pointer" 
+              <button
+                className="text-slate-400 hover:text-slate-655 text-xl font-bold cursor-pointer"
                 onClick={() => setShowPaymentModal(false)}
               >
                 ×
@@ -441,7 +478,7 @@ const CourseDetailPage: React.FC = () => {
                 <h5 className="text-sm font-bold text-slate-800">{course.title}</h5>
                 <p className="text-slate-400 text-xs">Ngành học: {course.major_name || 'Chưa phân loại'}</p>
               </div>
-              
+
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5">
                 <div className="flex justify-between items-center">
                   <span className="text-slate-500 text-xs">Giá khóa học:</span>
@@ -463,14 +500,14 @@ const CourseDetailPage: React.FC = () => {
                 <div className="space-y-2">
                   <h6 className="text-xs font-bold text-slate-800">Thông tin tài khoản nhận thanh toán:</h6>
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-xs text-slate-700">
-                    <div><strong>Ngân hàng:</strong> Techcombank (TCB)</div>
-                    <div><strong>Số tài khoản:</strong> <code className="text-accent font-bold text-sm bg-indigo-50/50 px-1.5 py-0.5 rounded">1903 8888 9999</code></div>
+                    <div><strong>Ngân hàng:</strong> Sacombank</div>
+                    <div><strong>Số tài khoản:</strong> <code className="text-accent font-bold text-sm bg-indigo-50/50 px-1.5 py-0.5 rounded">070136420834</code></div>
                     <div><strong>Chủ tài khoản:</strong> TIÊU ANH HUY</div>
                     <div><strong>Nội dung chuyển khoản:</strong> <code className="text-accent font-bold text-xs bg-indigo-50/50 px-1.5 py-0.5 rounded">DK {course.course_id} {user?.user_id}</code></div>
                   </div>
 
                   <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-800 text-[11px] leading-relaxed">
-                    <strong>Hướng dẫn:</strong> Vui lòng chuyển khoản đúng số tiền và nội dung ở trên. Sau khi chuyển xong, click vào <strong>"Xác nhận đăng ký"</strong> bên dưới để hoàn tất đăng ký khóa học.
+                    <strong>Hướng dẫn:</strong> Vui lòng chuyển khoản đúng số tiền và nội dung ở trên. Sau khi chuyển xong, click vào <strong>"Xác nhận đăng ký"</strong> bên dưới để hoàn tất đăng ký khóa học. Hệ thống sẽ gửi mail cho bạn sớm nhất, Cảm ơn bạn đã đồng hành cùng chúng tôi.
                   </div>
                 </div>
               ) : (
@@ -481,25 +518,56 @@ const CourseDetailPage: React.FC = () => {
             </div>
 
             <div className="flex gap-3 mt-2">
-              <button 
-                className="w-1/2 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-355 rounded-lg transition" 
+              <button
+                className="w-1/2 py-2 text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-355 rounded-lg transition"
                 onClick={() => setShowPaymentModal(false)}
                 disabled={submitting}
               >
                 Hủy bỏ
               </button>
-              <button 
-                className="w-1/2 py-2 text-xs font-bold bg-accent hover:bg-accent-hover text-white rounded-lg transition" 
+              <button
+                className="w-1/2 py-2 text-xs font-bold bg-accent hover:bg-accent-hover text-white rounded-lg transition"
                 onClick={enroll}
                 disabled={submitting}
               >
-                {submitting 
-                  ? 'Đang lưu...' 
-                  : Number(course.price || 0) === 0 
-                  ? 'Đăng ký học ngay' 
-                  : 'Xác nhận đăng ký'}
+                {submitting
+                  ? 'Đang lưu...'
+                  : Number(course.price || 0) === 0
+                    ? 'Đăng ký học ngay'
+                    : 'Xác nhận đăng ký'}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {showEnrollSuccessModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="bg-white border border-slate-200 shadow-2xl p-8 max-w-sm w-full mx-4 text-center relative rounded-none animate-[fadeIn_0.2s_ease-out]">
+            <button
+              onClick={() => setShowEnrollSuccessModal(false)}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-extrabold text-lg cursor-pointer focus:outline-none"
+              aria-label="Đóng"
+            >
+              ✕
+            </button>
+            <div className="mx-auto flex items-center justify-center h-12 w-12 bg-emerald-50 border border-emerald-200 text-emerald-600 mb-4">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight mb-2">Đăng ký thành công</h3>
+            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+              {Number(course.price || 0) === 0
+                ? <>Bạn đã đăng ký thành công khóa học <strong>{course?.title}</strong>! Bạn có thể bắt đầu học tập ngay bây giờ.</>
+                : <>Yêu cầu đăng ký khóa học <strong>{course?.title}</strong> của bạn đã được gửi thành công và đang chờ ban quản trị phê duyệt.</>}
+            </p>
+            <button
+              onClick={() => setShowEnrollSuccessModal(false)}
+              className="w-full py-2.5 bg-black hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-widest transition duration-200 cursor-pointer shadow-md border border-black"
+            >
+              Đồng ý
+            </button>
           </div>
         </div>
       )}

@@ -157,7 +157,7 @@ async function getUnEnrolledCourses(userId) {
 async function hasUserHistory(userId) {
   try {
     const [[row]] = await pool.query(
-      'SELECT COUNT(*) as count FROM enrollments WHERE user_id = ? AND status != "đã đăng ký"',
+      'SELECT COUNT(*) as count FROM enrollments WHERE user_id = ? AND status = "đã đăng ký"',
       [userId]
     );
     return row.count > 0;

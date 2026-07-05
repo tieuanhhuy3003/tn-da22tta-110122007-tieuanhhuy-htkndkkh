@@ -1,23 +1,33 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Footer from '../components/Footer';
 
 const LoginPage: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+  const isFirstLogin = location.state?.firstLogin || false;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     try {
       await login(email, password);
-      navigate('/');
+      setShowSuccessModal(true);
     } catch (err: any) {
       setError('Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu.');
     }
+  };
+
+  const handleCloseSuccess = () => {
+    setShowSuccessModal(false);
+    navigate('/');
   };
 
   return (
@@ -63,7 +73,9 @@ const LoginPage: React.FC = () => {
           <div className="w-full md:w-1/2 p-10 flex flex-col justify-center space-y-6 bg-white">
             <div className="space-y-1.5">
               <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Đăng nhập</h2>
-              <p className="text-slate-400 text-xs">Chào mừng bạn quay lại hệ thống học trực tuyến</p>
+              <p className="text-slate-400 text-xs">
+                Chào mừng bạn đến với hệ thống học trực tuyến
+              </p>
             </div>
 
             {error && (
@@ -111,9 +123,41 @@ const LoginPage: React.FC = () => {
                 Đăng ký tại đây
               </Link>
             </div>
-          </div>
         </div>
       </div>
+      </div>
+
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="bg-white border border-slate-200 shadow-2xl p-8 max-w-sm w-full mx-4 text-center relative">
+            <button
+              onClick={handleCloseSuccess}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-extrabold text-lg cursor-pointer focus:outline-none"
+              aria-label="Đóng"
+            >
+              ✕
+            </button>
+            <div className="mx-auto flex items-center justify-center h-12 w-12 bg-indigo-50 border border-indigo-200 text-indigo-600 mb-4">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight mb-2">Đăng nhập thành công</h3>
+            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+              {isFirstLogin
+                ? 'Chào mừng bạn đến với hệ thống. Khám phá các khóa học và bắt đầu lộ trình học tập của bạn!'
+                : 'Chào mừng bạn quay lại hệ thống. Khám phá các khóa học và bắt đầu lộ trình học tập của bạn!'}
+            </p>
+            <button
+              onClick={handleCloseSuccess}
+              className="w-full py-2.5 bg-black hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-widest transition duration-200 cursor-pointer shadow-md border border-black"
+            >
+              Vào trang chủ
+            </button>
+          </div>
+        </div>
+      )}
+
       <Footer />
     </div>
   );

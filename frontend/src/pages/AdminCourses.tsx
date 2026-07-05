@@ -83,13 +83,13 @@ const AdminCourses: React.FC = () => {
     }
   };
 
-  const loadCourses = async () => {
+  const loadCourses = async (majorId?: string) => {
     try {
       setLoading(true);
       const response = await api.get('/admin/courses', {
         params: {
           search: search || undefined,
-          major_id: filterMajor || undefined
+          major_id: majorId !== undefined ? (majorId || undefined) : (filterMajor || undefined)
         }
       });
       setCourses(response.data);
@@ -187,8 +187,11 @@ const AdminCourses: React.FC = () => {
           <select
             className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent bg-white transition duration-200"
             value={filterMajor}
-            onChange={(e) => { setFilterMajor(e.target.value); }}
-            onChangeCapture={() => loadCourses()}
+            onChange={(e) => { 
+              const val = e.target.value;
+              setFilterMajor(val); 
+              loadCourses(val);
+            }}
           >
             <option value="">Tất cả ngành học</option>
             {majors.map((major) => (

@@ -1,9 +1,16 @@
 const pool = require('../config/database');
 
 async function enroll(user_id, course_id) {
+  // Query price of course to determine if it is free or paid
+  const [courses] = await pool.query('SELECT price FROM courses WHERE course_id = ?', [course_id]);
+  const isFree = courses.length === 0 || Number(courses[0].price || 0) === 0;
+  const initialStatus = isFree ? 'đã đăng ký' : 'chờ xác nhận';
+
   const [result] = await pool.query(
-    'INSERT INTO enrollments (user_id, course_id) VALUES (?, ?)',
-    [user_id, course_id]
+    `INSERT INTO enrollments (user_id, course_id, status, progress_percent, completion_date) 
+     VALUES (?, ?, ?, 0, NULL)
+     ON DUPLICATE KEY UPDATE status = ?, progress_percent = 0, completion_date = NULL`,
+    [user_id, course_id, initialStatus, initialStatus]
   );
   return result.insertId;
 }

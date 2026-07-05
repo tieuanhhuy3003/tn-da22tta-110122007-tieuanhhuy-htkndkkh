@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import RecommendedCourses from '../components/RecommendedCourses';
 import CourseCard from '../components/CourseCard';
+import Footer from '../components/Footer';
 import api from '../services/api';
 
 const PATHWAYS = [
@@ -109,6 +110,8 @@ const HomePage: React.FC = () => {
   const [searchResults, setSearchResults] = useState<any[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [recentlyViewed, setRecentlyViewed] = useState<any[]>([]);
+  const [reviews, setReviews] = useState<any[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
 
   useEffect(() => {
     const delayDebounce = setTimeout(() => {
@@ -201,6 +204,7 @@ const HomePage: React.FC = () => {
     fetchLatestCourses();
     fetchTopRegisteredCourses();
     fetchBannerData();
+    fetchFeaturedReviews();
 
     const slideInterval = setInterval(() => {
       setCurrentSlide(prev => (prev + 1) % slides.length);
@@ -243,6 +247,18 @@ const HomePage: React.FC = () => {
       setMajorsList(majorsRes.data || []);
     } catch (err) {
       console.error('Lỗi tải dữ liệu banner:', err);
+    }
+  };
+
+  const fetchFeaturedReviews = async () => {
+    try {
+      setLoadingReviews(true);
+      const response = await api.get('/ratings/featured');
+      setReviews(response.data || []);
+    } catch (err) {
+      console.error('Lỗi tải đánh giá nổi bật:', err);
+    } finally {
+      setLoadingReviews(false);
     }
   };
 
@@ -315,11 +331,12 @@ const HomePage: React.FC = () => {
   return (
     <div className="space-y-12">
       {/* Hero Slideshow Section */}
-      <section className="relative overflow-hidden rounded-2xl h-[420px] bg-slate-950">
+      {/* Hero Slideshow Section */}
+      <section className="relative overflow-hidden h-[450px] bg-slate-950">
         <style>{`
-          @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-12px); }
+          @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(1.02); }
+            to { opacity: 1; transform: scale(1); }
           }
         `}</style>
         
@@ -328,43 +345,42 @@ const HomePage: React.FC = () => {
           return (
             <div 
               key={idx}
-              className="absolute inset-0 w-full h-full flex items-center px-8 sm:px-16 cursor-pointer transition-all duration-750 ease-in-out"
+              className="absolute inset-0 w-full h-full flex flex-col items-center justify-center text-center px-8 sm:px-24 cursor-pointer transition-all duration-750 ease-in-out"
               onClick={() => handleSlideClick(slide)}
               style={{
                 opacity: isActive ? 1 : 0,
                 transform: isActive ? 'scale(1)' : 'scale(0.98)',
                 pointerEvents: isActive ? 'auto' : 'none',
-                backgroundImage: `linear-gradient(to right, rgba(2, 6, 23, 0.95) 45%, rgba(2, 6, 23, 0.4) 100%), url(${getSlideImage(slide)})`,
+                backgroundImage: `linear-gradient(to bottom, rgba(2, 6, 23, 0.75) 0%, rgba(2, 6, 23, 0.75) 100%), url(${getSlideImage(slide)})`,
                 backgroundSize: 'cover',
                 backgroundPosition: 'center',
                 zIndex: isActive ? 2 : 1
               }}
             >
-              <div className="max-w-2xl text-white z-10">
-                <span 
-                  className="inline-block px-3 py-1 rounded text-[10px] font-bold tracking-wider mb-4 text-white text-uppercase"
-                  style={{ backgroundColor: slide.badgeColor }}
-                >
-                  {slide.badge}
-                </span>
-                
-                <h1 className="text-3xl sm:text-4xl font-extrabold mb-4 leading-tight !text-white">
+              {/* Centered Text Content */}
+              <div 
+                className="max-w-3xl text-white z-10 space-y-4 px-4"
+                style={{
+                  animation: isActive ? 'fadeInScale 0.6s ease-out' : 'none'
+                }}
+              >
+                <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-widest !text-white leading-tight">
                   {slide.title}
                 </h1>
                 
-                <p className="text-sm text-slate-300 mb-6 leading-relaxed max-w-xl">
+                <p className="text-xs sm:text-sm uppercase tracking-widest text-slate-200 leading-relaxed max-w-2xl mx-auto">
                   {slide.subtitle}
                 </p>
                 
-                <div>
+                <div className="pt-4">
                   <button 
-                    className="bg-white hover:bg-slate-100 text-slate-900 font-bold px-6 py-2.5 rounded-none text-sm transition"
+                    className="bg-white/90 hover:bg-white text-slate-900 font-extrabold uppercase tracking-widest px-8 py-3 rounded-none text-xs transition duration-300 border border-white"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSlideClick(slide);
                     }}
                   >
-                    {slide.type === 'course' ? 'Đăng Ký Học Ngay ➜' : 'Xem Lộ Trình Chi Tiết ➜'}
+                    {slide.type === 'course' ? 'ĐĂNG KÝ HỌC' : 'XEM LỘ TRÌNH'}
                   </button>
                 </div>
               </div>
@@ -372,8 +388,8 @@ const HomePage: React.FC = () => {
           );
         })}
         
-        {/* Carousel indicators */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+        {/* Carousel indicators (Circular points at bottom) */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2.5 z-20">
           {slides.map((_, idx) => (
             <button
               key={idx}
@@ -381,40 +397,38 @@ const HomePage: React.FC = () => {
                 e.stopPropagation();
                 setCurrentSlide(idx);
               }}
-              style={{ borderRadius: '9999px' }}
-              className={`h-2 transition-all duration-300 ${
-                idx === currentSlide ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/60'
+              style={{ borderRadius: '50%' }}
+              className={`h-2.5 w-2.5 transition-all duration-350 focus:outline-none ${
+                idx === currentSlide ? 'bg-white' : 'bg-white/40 hover:bg-white/60'
               }`}
               aria-label={`Go to slide ${idx + 1}`}
             />
           ))}
         </div>
         
-        {/* Navigation arrows */}
+        {/* Navigation arrows (Borderless chevrons on left and right edges) */}
         <button 
           onClick={prevSlide}
-          style={{ borderRadius: '50%' }}
-          className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all z-20 backdrop-blur-md border border-white/10 shadow-lg"
+          className="absolute left-6 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-all duration-300 z-20 focus:outline-none bg-transparent border-0 cursor-pointer"
           aria-label="Previous slide"
         >
-          <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+          <svg className="w-10 h-10 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         <button 
           onClick={nextSlide}
-          style={{ borderRadius: '50%' }}
-          className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all z-20 backdrop-blur-md border border-white/10 shadow-lg"
+          className="absolute right-6 top-1/2 -translate-y-1/2 text-white/60 hover:text-white transition-all duration-300 z-20 focus:outline-none bg-transparent border-0 cursor-pointer"
           aria-label="Next slide"
         >
-          <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+          <svg className="w-10 h-10 stroke-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </section>
 
       {/* Large Search Section */}
-      <section className="py-8 px-6 bg-slate-50 border border-slate-200 rounded-2xl text-center">
+      <section className="py-8 px-6 bg-white border border-slate-200 rounded-2xl text-center shadow-sm">
         <div className="max-w-2xl mx-auto">
           <h2 className="text-xl font-bold text-slate-800 mb-4">Bạn muốn học gì hôm nay?</h2>
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3 max-w-lg mx-auto mb-4">
@@ -664,75 +678,6 @@ const HomePage: React.FC = () => {
         })()}
       </section>
 
-      {/* 5. ĐÁNH GIÁ NGƯỜI HỌC (Testimonials) */}
-      <section className="py-4">
-        <h3 className="text-xl font-bold text-slate-800 text-center mb-2">Đánh Giá Từ Học Viên</h3>
-        <p className="text-slate-500 text-sm text-center mb-8">Học viên nói gì sau khi học tập trên nền tảng của chúng tôi</p>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col h-full">
-            <div className="text-xs text-amber-500 font-bold mb-2">★ Đánh giá: 5/5</div>
-            <p className="text-slate-600 text-xs italic leading-relaxed mb-4">
-              "Tôi đã tìm được lộ trình và những khóa học phù hợp nhất với hướng đi của mình nhờ hệ thống gợi ý vô cùng thông minh."
-            </p>
-            <div className="mt-auto pt-3 border-t border-slate-100">
-              <div className="font-bold text-slate-800 text-sm">Nguyễn Văn A</div>
-              <small className="text-slate-400 text-xs">Học viên CNTT</small>
-            </div>
-          </div>
-          
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col h-full">
-            <div className="text-xs text-amber-500 font-bold mb-2">★ Đánh giá: 5/5</div>
-            <p className="text-slate-600 text-xs italic leading-relaxed mb-4">
-              "Giao diện website đơn giản, hiện đại và tinh tế. Tôi đặc biệt thích phần hiển thị lý do gợi ý, rất rõ ràng và dễ thuyết phục học viên."
-            </p>
-            <div className="mt-auto pt-3 border-t border-slate-100">
-              <div className="font-bold text-slate-800 text-sm">Trần Thị B</div>
-              <small className="text-slate-400 text-xs">UI/UX Designer</small>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm flex flex-col h-full">
-            <div className="text-xs text-amber-500 font-bold mb-2">★ Đánh giá: 5/5</div>
-            <p className="text-slate-600 text-xs italic leading-relaxed mb-4">
-              "Các khóa học được cập nhật liên tục và chất lượng nội dung tuyệt vời. Lộ trình học Web Dev chi tiết, rất đáng để theo đuổi."
-            </p>
-            <div className="mt-auto pt-3 border-t border-slate-100">
-              <div className="font-bold text-slate-800 text-sm">Lê Văn C</div>
-              <small className="text-slate-400 text-xs">Backend Developer</small>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-4">
-        <h3 className="text-xl font-bold text-slate-800 text-center mb-2">Tại Sao Chọn Chúng Tôi?</h3>
-        <p className="text-slate-500 text-sm text-center mb-8">Mang lại dịch vụ và trải nghiệm học tập tốt nhất cho tương lai của bạn</p>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-            <h4 className="text-base font-bold text-slate-800 mb-2">Khóa Học Chất Lượng</h4>
-            <p className="text-slate-500 text-xs leading-relaxed">
-              Được thiết kế bởi các chuyên gia giàu kinh nghiệm, đảm bảo nội dung hữu ích và có tính ứng dụng cao.
-            </p>
-          </div>
-          
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-            <h4 className="text-base font-bold text-slate-800 mb-2">Học Theo Lịch Riêng</h4>
-            <p className="text-slate-500 text-xs leading-relaxed">
-              Học tập mà không bị ràng buộc thời gian. Bạn có thể học vào bất cứ lúc nào, bất cứ nơi đâu.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-            <h4 className="text-base font-bold text-slate-800 mb-2">Gợi Ý Dành Cho Bạn</h4>
-            <p className="text-slate-500 text-xs leading-relaxed">
-              Hệ thống thông minh gợi ý các khóa học phù hợp nhất với kỹ năng và sở thích học tập thực tế của bạn.
-            </p>
-          </div>
-        </div>
-      </section>
 
       {/* Categories Section */}
       <section className="py-4">
@@ -742,52 +687,114 @@ const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <Link to="/courses?major_id=1" className="block bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-accent transition duration-200">
             <h4 className="text-base font-bold text-slate-800 mb-2">Công Nghệ Thông Tin</h4>
-            <p className="text-slate-550 text-xs">Lập trình • Web Development • Database • DevOps</p>
+            <p className="text-slate-555 text-xs">Lập trình • Web Development • Database • DevOps</p>
           </Link>
           
           <Link to="/courses?major_id=2" className="block bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-accent transition duration-200">
             <h4 className="text-base font-bold text-slate-800 mb-2">Khoa Học Dữ Liệu</h4>
-            <p className="text-slate-550 text-xs">Data Analysis • Machine Learning • AI</p>
+            <p className="text-slate-555 text-xs">Data Analysis • Machine Learning • AI</p>
           </Link>
 
           <Link to="/courses?major_id=3" className="block bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-accent transition duration-200">
             <h4 className="text-base font-bold text-slate-800 mb-2">Thiết Kế Đồ Họa</h4>
-            <p className="text-slate-550 text-xs">UI/UX Design • Photoshop • Illustrator</p>
+            <p className="text-slate-555 text-xs">UI/UX Design • Photoshop • Illustrator</p>
           </Link>
 
           <Link to="/courses?major_id=4" className="block bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-accent transition duration-200">
             <h4 className="text-base font-bold text-slate-800 mb-2">Kinh Doanh</h4>
-            <p className="text-slate-550 text-xs">Marketing • Leadership • Sales</p>
+            <p className="text-slate-555 text-xs">Marketing • Leadership • Sales</p>
           </Link>
 
           <Link to="/courses?major_id=5" className="block bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-accent transition duration-200">
             <h4 className="text-base font-bold text-slate-800 mb-2">Ngoại Ngữ</h4>
-            <p className="text-slate-550 text-xs">Tiếng Anh • Tiếng Nhật • Tiếng Hàn</p>
+            <p className="text-slate-555 text-xs">Tiếng Anh • Tiếng Nhật • Tiếng Hàn</p>
           </Link>
 
           <Link to="/courses?major_id=6" className="block bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-accent transition duration-200">
             <h4 className="text-base font-bold text-slate-800 mb-2">Phát Triển Ứng Dụng</h4>
-            <p className="text-slate-550 text-xs">Flutter • React Native • iOS • Android</p>
+            <p className="text-slate-555 text-xs">Flutter • React Native • iOS • Android</p>
           </Link>
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-8 bg-slate-950 text-white rounded-2xl">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-          <div className="p-4 border-b border-slate-800 md:border-b-0 md:border-r border-slate-800">
-            <h4 className="text-2xl font-extrabold mb-1 text-white">32+</h4>
-            <p className="text-slate-400 text-xs">Khóa Học Chất Lượng</p>
+      {/* Featured Reviews Section */}
+      <section className="py-4">
+        <h3 className="text-xl font-bold text-slate-800 text-center mb-2">Đánh Giá Từ Học Viên Về Các Khóa Học Nổi Bật</h3>
+        <p className="text-slate-500 text-sm text-center mb-8">Những chia sẻ và cảm nhận thực tế của học viên sau khi kết thúc khóa học</p>
+
+        {loadingReviews ? (
+          <div className="text-center py-6 text-slate-500">⏳ Đang tải đánh giá...</div>
+        ) : reviews.length === 0 ? (
+          <div className="p-4 rounded-lg bg-white border border-slate-200 text-slate-500 text-center text-sm shadow-sm">
+            Chưa có đánh giá nào cho các khóa học nổi bật.
           </div>
-          <div className="p-4 border-b border-slate-800 md:border-b-0 md:border-r border-slate-800">
-            <h4 className="text-2xl font-extrabold mb-1 text-white">6</h4>
-            <p className="text-slate-400 text-xs">Lĩnh Vực Chính</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {reviews.map((course: any) => (
+              <div 
+                key={course.course_id} 
+                className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between"
+              >
+                {/* Course Header */}
+                <div className="border-b border-slate-100 pb-4 mb-4">
+                  <Link 
+                    to={`/courses/${course.course_id}`}
+                    className="text-sm font-bold text-slate-800 hover:text-accent transition-colors duration-200 line-clamp-2 min-h-[40px] block"
+                  >
+                    {course.title}
+                  </Link>
+                  <div className="flex items-center justify-between text-xs text-slate-500 mt-2">
+                    <span className="flex items-center gap-1">
+                      <span className="text-amber-500">★</span>
+                      <strong className="text-slate-700">{Number(course.rating_avg).toFixed(1)}/5</strong>
+                    </span>
+                    <span>({course.students_count} học viên)</span>
+                  </div>
+                </div>
+
+                {/* Reviews List */}
+                <div className="space-y-3 flex-grow">
+                  {course.reviews && course.reviews.length > 0 ? (
+                    course.reviews.map((rev: any) => (
+                      <Link 
+                        key={rev.rating_id}
+                        to={`/courses/${course.course_id}#reviews`}
+                        className="block p-3 bg-slate-50 hover:bg-slate-100/70 border border-slate-200/50 rounded-lg transition-colors duration-200 group"
+                      >
+                        <div className="flex justify-between items-center mb-1">
+                          <span className="font-bold text-slate-800 text-[11px] group-hover:text-accent transition-colors duration-200">
+                            {rev.full_name}
+                          </span>
+                          <span className="text-amber-500 text-[10px] flex">
+                            {Array.from({ length: rev.rating }).map((_, i) => (
+                              <span key={i}>★</span>
+                            ))}
+                          </span>
+                        </div>
+                        <p className="text-slate-500 text-[11px] italic line-clamp-2">
+                          "{rev.review || 'Khóa học rất bổ ích!'}"
+                        </p>
+                      </Link>
+                    ))
+                  ) : (
+                    <p className="text-slate-400 text-xs italic text-center py-4">Chưa có nhận xét chi tiết.</p>
+                  )}
+                </div>
+
+                {/* Bottom Link to all reviews */}
+                <div className="mt-4 pt-3 border-t border-slate-100 text-center">
+                  <Link 
+                    to={`/courses/${course.course_id}#reviews`}
+                    className="text-[11px] font-bold text-accent hover:text-accent-hover transition-colors duration-200 inline-flex items-center gap-1"
+                  >
+                    <span>Xem tất cả nhận xét</span>
+                    <span>➜</span>
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
-          <div className="p-4">
-            <h4 className="text-2xl font-extrabold mb-1 text-white">1000+</h4>
-            <p className="text-slate-400 text-xs">Học Viên Hài Lòng</p>
-          </div>
-        </div>
+        )}
       </section>
 
       {/* CTA Section */}
@@ -814,28 +821,7 @@ const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Footer Info */}
-      <footer className="py-8 border-t border-slate-200 text-xs">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6">
-          <div>
-            <h5 className="font-bold text-slate-800 mb-3 text-sm">Liên Hệ</h5>
-            <p className="text-slate-500 mb-1.5">
-              Email: <a href="mailto:onlinecourse@learningplatform.com" className="text-accent hover:text-accent-hover font-semibold">onlinecourse@learningplatform.com</a>
-            </p>
-            <p className="text-slate-500">
-              Hotline: <a href="tel:19001234" className="text-accent hover:text-accent-hover font-semibold">1900-1234</a>
-            </p>
-          </div>
-          <div>
-            <h5 className="font-bold text-slate-800 mb-3 text-sm">Địa Chỉ</h5>
-            <p className="text-slate-500">Hà Nội, Việt Nam</p>
-          </div>
-        </div>
-        <hr className="border-slate-200 mb-4" />
-        <div className="text-center text-slate-450">
-          <p>&copy; 2026 Nền Tảng Học Tập Trực Tuyến. online course.</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 };

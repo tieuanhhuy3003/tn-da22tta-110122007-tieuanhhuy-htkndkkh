@@ -12,6 +12,9 @@ router.post('/', authRequired, controller.add);
 router.get('/my/:courseId', authRequired, controller.getMyRating);
 router.delete('/my/:courseId', authRequired, controller.deleteMyRating);
 
+// GET /api/ratings/featured — Lấy đánh giá nổi bật (public)
+router.get('/featured', controller.getFeatured);
+
 // GET /api/ratings/:courseId — Lấy tất cả đánh giá của một khóa học (public)
 router.get('/:courseId', controller.getByCourse);
 

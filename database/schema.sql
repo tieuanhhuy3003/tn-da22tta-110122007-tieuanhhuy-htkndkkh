@@ -14,6 +14,7 @@ CREATE TABLE users (
   full_name VARCHAR(255) NOT NULL,
   email VARCHAR(255) UNIQUE NOT NULL,
   phone_number VARCHAR(20),
+  avatar_url VARCHAR(500),
   password_hash VARCHAR(255) NOT NULL,
   role ENUM('user', 'admin') DEFAULT 'user',
   status ENUM('active', 'locked') DEFAULT 'active',
@@ -75,7 +76,7 @@ CREATE TABLE enrollments (
   notes LONGTEXT,
   enrolled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   progress_percent INT DEFAULT 0,
-  status ENUM('đang học', 'hoàn thành') DEFAULT 'đang học',
+  status ENUM('chờ xác nhận', 'đã đăng ký', 'từ chối') DEFAULT 'chờ xác nhận',
   completion_date TIMESTAMP NULL,
   UNIQUE KEY unique_enrollment (user_id, course_id),
   FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE,
@@ -209,12 +210,12 @@ INSERT INTO courses (title, major_id, difficulty, description, image_url, durati
 
 -- 9. THÊM DỮ LIỆU ĐĂNG KÝ & ĐÁNH GIÁ
 INSERT INTO enrollments (user_id, course_id, progress_percent, status) VALUES
-(2, 1, 45, 'đang học'),
-(2, 6, 80, 'đang học'),
-(2, 25, 100, 'hoàn thành'),
-(3, 5, 30, 'đang học'),
-(3, 15, 0, 'đang học'),
-(4, 2, 60, 'đang học');
+(2, 1, 45, 'đã đăng ký'),
+(2, 6, 80, 'đã đăng ký'),
+(2, 25, 100, 'đã đăng ký'),
+(3, 5, 30, 'đã đăng ký'),
+(3, 15, 0, 'đã đăng ký'),
+(4, 2, 60, 'đã đăng ký');
 
 INSERT INTO ratings (user_id, course_id, rating, review) VALUES
 (2, 1, 5, 'Khóa học tuyệt vời, giáo viên dạy rất dễ hiểu!'),

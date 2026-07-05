@@ -22,4 +22,21 @@ async function updateUserStatus(user_id, status) {
   await pool.query('UPDATE users SET status = ? WHERE user_id = ?', [status, user_id]);
 }
 
-module.exports = { findByEmail, createUser, getAllUsers, updateUserStatus };
+async function findById(user_id) {
+  const [rows] = await pool.query('SELECT * FROM users WHERE user_id = ?', [user_id]);
+  return rows[0] || null;
+}
+
+async function updateProfile(user_id, { full_name, email, phone_number, avatar_url, password_hash }) {
+  let query = 'UPDATE users SET full_name = ?, email = ?, phone_number = ?, avatar_url = ?';
+  const params = [full_name, email, phone_number, avatar_url];
+  if (password_hash) {
+    query += ', password_hash = ?';
+    params.push(password_hash);
+  }
+  query += ' WHERE user_id = ?';
+  params.push(user_id);
+  await pool.query(query, params);
+}
+
+module.exports = { findByEmail, createUser, getAllUsers, updateUserStatus, findById, updateProfile };

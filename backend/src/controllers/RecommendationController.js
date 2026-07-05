@@ -60,12 +60,28 @@ async function getRecommendations(req, res) {
 
       console.log(`[Recommendation] Python returned ${courses.length} courses (type: ${type})`);
 
+      // Save/update recommendations in database for admin dashboard visibility
+      try {
+        await pool.query('DELETE FROM recommendations WHERE user_id = ?', [userId]);
+        for (const course of courses) {
+          const score = course.predicted_rating || course.score || 0.0;
+          await pool.query(
+            `INSERT INTO recommendations (user_id, course_id, score, recommendation_type)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE score = ?`,
+            [userId, course.course_id, score, type, score]
+          );
+        }
+      } catch (saveErr) {
+        console.error(`[Recommendation] Error saving to db for user ${userId}:`, saveErr.message);
+      }
+
       return res.json({
         user_id: userId,
         recommendations: courses,
         total: courses.length,
         type: type,
-        message: type === 'cộng tác'
+        message: (type === 'cộng tác' || type === 'svd')
           ? 'Gợi ý được tính toán dựa trên lịch sử học tập của bạn'
           : 'Khóa học phổ biến dành cho bạn'
       });
@@ -128,6 +144,24 @@ async function getPopularCourses(req, res, limit = 10, userId = null) {
       LIMIT ?`,
       queryParams
     );
+
+    // Save/update recommendations in database for admin dashboard visibility
+    if (userId) {
+      try {
+        await pool.query('DELETE FROM recommendations WHERE user_id = ?', [userId]);
+        for (const c of courses) {
+          const score = parseFloat(c.score) || 0.0;
+          await pool.query(
+            `INSERT INTO recommendations (user_id, course_id, score, recommendation_type)
+             VALUES (?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE score = ?`,
+            [userId, c.course_id, score, 'phổ biến', score]
+          );
+        }
+      } catch (saveErr) {
+        console.error(`[Recommendation] Error saving popular courses to db for user ${userId}:`, saveErr.message);
+      }
+    }
 
     return res.json({
       user_id: userId,

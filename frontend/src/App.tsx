@@ -3,11 +3,13 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import './styles/modern.css';
 import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
+import AboutPage from './pages/AboutPage';
 import CoursesPage from './pages/CoursesPage';
 import CourseDetailPage from './pages/CourseDetailPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import MyLearningPage from './pages/MyLearningPage';
+import ProfilePage from './pages/ProfilePage';
 import AdminDashboard from './pages/AdminDashboard';
 import AdminMajors from './pages/AdminMajors';
 import AdminCourses from './pages/AdminCourses';
@@ -90,6 +92,7 @@ const AppContent: React.FC = () => {
         <div className="w-full max-w-7xl mx-auto px-4 py-6">
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:id" element={<CourseDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
@@ -99,6 +102,14 @@ const AppContent: React.FC = () => {
               element={
                 <ProtectedRoute>
                   <MyLearningPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
                 </ProtectedRoute>
               }
             />

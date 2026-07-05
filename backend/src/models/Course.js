@@ -1,7 +1,7 @@
 const pool = require('../config/database');
 
 async function getAll(filters = {}) {
-  const { search, major_id, difficulty, sort, limit } = filters;
+  const { search, major_id, difficulty, sort, limit, price_type } = filters;
   const params = [];
   let sql = `SELECT c.*, m.name as major_name FROM courses c
              LEFT JOIN majors m ON c.major_id = m.major_id
@@ -20,6 +20,12 @@ async function getAll(filters = {}) {
   if (difficulty) {
     sql += ' AND c.difficulty = ?';
     params.push(difficulty);
+  }
+
+  if (price_type === 'free') {
+    sql += ' AND (c.price = 0 OR c.price IS NULL)';
+  } else if (price_type === 'paid') {
+    sql += ' AND c.price > 0';
   }
 
   if (sort === 'latest') {

@@ -10,15 +10,37 @@ const RegisterPage: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+
+    if (fullName.trim().length < 5) {
+      setError('Họ và tên không được ít hơn 5 ký tự.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setError('Mật khẩu phải chứa ít nhất 6 ký tự.');
+      return;
+    }
+
     try {
       await register(fullName, email, password);
-      navigate('/login');
+      setShowSuccessModal(true);
     } catch (err: any) {
-      setError('Đăng ký thất bại. Email này có thể đã tồn tại.');
+      if (err.response?.status === 409) {
+        setError('Địa chỉ email này đã được đăng ký. Vui lòng sử dụng email khác.');
+      } else {
+        setError('Đăng ký thất bại. Email này có thể đã tồn tại.');
+      }
     }
+  };
+
+  const handleCloseSuccess = () => {
+    setShowSuccessModal(false);
+    navigate('/login', { state: { firstLogin: true } });
   };
 
   return (
@@ -39,7 +61,7 @@ const RegisterPage: React.FC = () => {
                 Chinh Phục Tri Thức.
               </h1>
               <p className="text-slate-400 text-xs leading-relaxed">
-                Tạo tài khoản học viên để tham gia các khóa học chất lượng cao, chia sẻ đánh giá và nhận lộ trình học tập cá nhân hóa do hệ thống AI đề xuất.
+                Tạo tài khoản học viên để tham gia các khóa học chất lượng cao, chia sẻ đánh giá và nhận lộ trình học tập cá nhân hóa.
               </p>
 
               <div className="space-y-3.5 pt-6 border-t border-slate-800">
@@ -83,7 +105,8 @@ const RegisterPage: React.FC = () => {
                   className="w-full px-4 py-2.5 border border-slate-200 rounded-none text-sm placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent bg-white transition duration-200"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Nguyễn Văn A"
+                  placeholder="Họ và tên (tối thiểu 5 ký tự)"
+                  minLength={5}
                   required
                 />
               </div>
@@ -94,7 +117,7 @@ const RegisterPage: React.FC = () => {
                   className="w-full px-4 py-2.5 border border-slate-200 rounded-none text-sm placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent bg-white transition duration-200"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder="name@gmail.com"
                   type="email"
                   required
                 />
@@ -108,6 +131,7 @@ const RegisterPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Mật khẩu (tối thiểu 6 ký tự)"
+                  minLength={6}
                   required
                 />
               </div>
@@ -129,6 +153,36 @@ const RegisterPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {showSuccessModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center">
+          <div className="bg-white border border-slate-200 shadow-2xl p-8 max-w-sm w-full mx-4 text-center relative">
+            <button
+              onClick={handleCloseSuccess}
+              className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 font-extrabold text-lg cursor-pointer focus:outline-none"
+              aria-label="Đóng"
+            >
+              ✕
+            </button>
+            <div className="mx-auto flex items-center justify-center h-12 w-12 bg-emerald-50 border border-emerald-200 text-emerald-600 mb-4">
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight mb-2">Đăng ký thành công</h3>
+            <p className="text-xs text-slate-500 mb-6 leading-relaxed">
+              Chúc mừng bạn đã tạo tài khoản học viên thành công! Vui lòng đăng nhập để bắt đầu tham gia các khóa học.
+            </p>
+            <button
+              onClick={handleCloseSuccess}
+              className="w-full py-2.5 bg-black hover:bg-neutral-900 text-white text-xs font-bold uppercase tracking-widest transition duration-200 cursor-pointer shadow-md border border-black"
+            >
+              Đăng nhập ngay
+            </button>
+          </div>
+        </div>
+      )}
+
       <Footer />
     </div>
   );

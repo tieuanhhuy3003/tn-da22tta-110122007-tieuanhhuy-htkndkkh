@@ -342,7 +342,7 @@ async function getEnrollments(req, res) {
 async function updateEnrollmentStatus(req, res) {
   try {
     const { status } = req.body;
-    if (!['đã_đăng_ký', 'đang_học', 'hoàn_thành'].includes(status)) {
+    if (!['chờ_xác_nhận', 'đã_đăng_ký', 'từ_chối'].includes(status)) {
       return res.status(400).json({ message: 'Trạng thái không hợp lệ' });
     }
 
@@ -551,9 +551,77 @@ async function retrainRecommendationModel(req, res) {
   try {
     const response = await axios.post(`${PYTHON_API_URL}/api/retrain`, {}, { timeout: 45000 });
     if (response.data.success) {
+      // Batch generate recommendations for all users to update the recommendations database table
+      try {
+        const [users] = await pool.query('SELECT user_id FROM users');
+        for (const u of users) {
+          // Check history to decide if SVD or Popular
+          const [[enrollCount]] = await pool.query(
+            'SELECT COUNT(*) as count FROM enrollments WHERE user_id = ?',
+            [u.user_id]
+          );
+          const [[ratingCount]] = await pool.query(
+            'SELECT COUNT(*) as count FROM ratings WHERE user_id = ?',
+            [u.user_id]
+          );
+          const hasHistory = enrollCount.count > 0 || ratingCount.count > 0;
+
+          let courses = [];
+          let type = 'phổ biến';
+
+          if (hasHistory) {
+            try {
+              const pythonUrl = `${PYTHON_API_URL}/api/recommendations/${u.user_id}?n=5`;
+              const recResponse = await axios.get(pythonUrl, { timeout: 5000 });
+              if (recResponse.data.success) {
+                courses = recResponse.data.courses || [];
+                type = recResponse.data.type || 'cộng tác';
+              }
+            } catch (pyErr) {
+              console.error(`[Retrain Batch] Python error for user ${u.user_id}:`, pyErr.message);
+            }
+          }
+
+          if (courses.length === 0) {
+            // Fallback: get popular courses
+            const [popularCourses] = await pool.query(
+              `SELECT c.course_id, 
+                      COALESCE(c.rating_avg * 2 + LOG10(COALESCE(c.students_count, 0) + 1) * 10, 0) as score
+               FROM courses c
+               WHERE (c.status = 'active' OR c.status IS NULL)
+                 AND c.course_id NOT IN (
+                   SELECT course_id FROM enrollments WHERE user_id = ?
+                 )
+               ORDER BY score DESC
+               LIMIT 5`,
+              [u.user_id]
+            );
+            courses = popularCourses.map(pc => ({
+              course_id: pc.course_id,
+              score: pc.score
+            }));
+            type = 'phổ biến';
+          }
+
+          // Save to recommendations table
+          await pool.query('DELETE FROM recommendations WHERE user_id = ?', [u.user_id]);
+          for (const course of courses) {
+            const score = course.predicted_rating || course.score || 0.0;
+            await pool.query(
+              `INSERT INTO recommendations (user_id, course_id, score, recommendation_type)
+               VALUES (?, ?, ?, ?)
+               ON DUPLICATE KEY UPDATE score = ?`,
+              [u.user_id, course.course_id, score, type, score]
+            );
+          }
+        }
+      } catch (batchErr) {
+        console.error('Error generating batch recommendations during retrain:', batchErr);
+      }
+
       return res.json({ 
         success: true, 
-        message: 'Huấn luyện lại mô hình thành công!',
+        message: 'Huấn luyện lại mô hình và cập nhật danh sách đề xuất thành công!',
         metadata: response.data.metadata
       });
     }
