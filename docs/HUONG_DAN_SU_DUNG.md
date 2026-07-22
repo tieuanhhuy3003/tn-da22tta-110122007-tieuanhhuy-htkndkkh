@@ -40,8 +40,9 @@ Trước khi thực hiện chạy demo, đảm bảo các cổng dịch vụ sau
 
 ---
 
-## 3. Kịch Bản Demo Phân Hệ Quản Trị Viên (Admin Dashboard)
+## 3. Kịch Bản Demo Phân Hệ Quản Trị Viên & Nhân Viên (Admin & Staff Dashboard)
 
+### Kịch bản 3.1: Đối với Quản trị viên (Admin)
 1.  Nhấn "Đăng xuất" tài khoản học viên và thực hiện đăng nhập bằng tài khoản Admin mặc định:
     *   Email: admin@gmail.com
     *   Mật khẩu: 123456
@@ -54,6 +55,17 @@ Trước khi thực hiện chạy demo, đảm bảo các cổng dịch vụ sau
     *   Truy cập mục "Khuyến nghị SVD".
     *   Tại tab "Tổng quan & Báo cáo SVD", Admin có thể xem biểu đồ phân bố đánh giá, số lượng học viên, mật độ thưa của ma trận và sai số đo lường RMSE hiện tại của mô hình (đạt mức tối ưu là 0.1659).
     *   Nhấn nút "Huấn luyện lại mô hình SVD" (Retrain Model): Hệ thống sẽ gửi tín hiệu đến dịch vụ Python để chạy lại thuật toán phân rã ma trận trên toàn bộ các dữ liệu đánh giá mới cập nhật, xuất ra file model mới để phục vụ các lượt gợi ý cá nhân hóa tiếp theo.
+
+### Kịch bản 3.2: Đối với Nhân viên (Staff)
+1.  Đăng nhập bằng tài khoản nhân viên mặc định:
+    *   Email: staff@gmail.com
+    *   Mật khẩu: 123456
+2.  Nhấn nút "Quản lý" trên thanh menu để truy cập giao diện quản trị:
+    *   Giao diện hiển thị các menu quản lý nghiệp vụ: Quản lý ngành học, Quản lý khóa học, Quản lý học viên, Quản lý đăng ký, Quản lý đánh giá.
+    *   Hệ thống ẩn hoàn toàn tab "Quản lý khuyến nghị" ở thanh sidebar bên trái.
+3.  Thử truy cập trực tiếp đường dẫn quản lý khuyến nghị tại địa chỉ http://localhost:3000/admin/recommendations:
+    *   Hệ thống sẽ chặn quyền truy cập và tự động chuyển hướng (redirect) nhân viên quay trở lại trang chủ, đảm bảo tính bảo mật và phân quyền đúng yêu cầu.
+
 
 ---
 

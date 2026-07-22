@@ -13,8 +13,8 @@ const AboutPage: React.FC = () => {
           Học trực tuyến thông minh cùng OL Course
         </h1>
         <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">
-          Chúng tôi xây dựng nền tảng này nhằm giúp bạn tiếp cận kiến thức một cách thực tế và khoa học nhất. 
-          Không chỉ là nơi học tập thông thường, hệ thống tự động phân tích nhu cầu của từng học viên 
+          Chúng tôi xây dựng nền tảng này nhằm giúp bạn tiếp cận kiến thức một cách thực tế và khoa học nhất.
+          Không chỉ là nơi học tập thông thường, hệ thống tự động phân tích nhu cầu của từng học viên
           để gợi ý lộ trình học tập phù hợp, giúp bạn tiết kiệm thời gian và học đúng trọng tâm.
         </p>
       </section>
@@ -139,7 +139,7 @@ const AboutPage: React.FC = () => {
             </span>
             <h3 className="text-lg font-bold text-slate-900">Lọc cộng tác</h3>
             <p className="text-slate-650 text-xs leading-relaxed">
-              Phương pháp gợi ý dựa trên hành vi tương tác của cộng đồng. Hệ thống tìm kiếm các mối tương quan ẩn giữa 
+              Phương pháp gợi ý dựa trên hành vi tương tác của cộng đồng. Hệ thống tìm kiếm các mối tương quan ẩn giữa
               những học viên có chung sở thích học tập để đưa ra đề xuất khóa học phù hợp nhất.
             </p>
           </div>
@@ -150,9 +150,9 @@ const AboutPage: React.FC = () => {
             </span>
             <h3 className="text-lg font-bold text-slate-900">Phân rã ma trận</h3>
             <p className="text-slate-650 text-xs leading-relaxed">
-              Kỹ thuật toán học phân tách ma trận User-Item thưa thớt thành các ma trận nhân tố ẩn có số chiều thấp. 
+              Kỹ thuật toán học phân tách ma trận User-Item thưa thớt thành các ma trận nhân tố ẩn có số chiều thấp.
               Mô hình được huấn luyện bằng thuật toán SGD giúp dự đoán điểm xếp hạng với sai số RMSE cực kỳ tối ưu.
-              Trong hệ thống hiện tại, mô hình đang hoạt động với độ hội tụ RMSE đạt mức xuất sắc là 0.1659.
+              Trong hệ thống hiện tại, mô hình đang hoạt động với độ hội tụ RMSE đạt mức cao không quá 0.7 điểm.
             </p>
           </div>
         </div>
@@ -171,52 +171,32 @@ const AboutPage: React.FC = () => {
 
         <div className="flex flex-wrap justify-center gap-x-12 gap-y-8">
           <div className="flex items-center space-x-3">
-            <svg viewBox="-11.5 -10.23174 23 20.46348" className="w-7 h-7 text-[#00D8FF] fill-none stroke-current stroke-[1.2]">
-              <circle cx="0" cy="0" r="2.05" fill="#00D8FF"/>
-              <g stroke="#00D8FF" strokeWidth="1" fill="none">
-                <ellipse rx="11" ry="4.2"/>
-                <ellipse rx="11" ry="4.2" transform="rotate(60)"/>
-                <ellipse rx="11" ry="4.2" transform="rotate(120)"/>
-              </g>
-            </svg>
+            <img src="/logo/reactjs.png" alt="React" className="w-7 h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <span className="text-sm font-semibold text-slate-700">React</span>
           </div>
 
           <div className="flex items-center space-x-3">
-            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-[#339933]">
-              <path d="M12 0l-10.4 6v12l10.4 6 10.4-6v-12L12 0zm7.2 16.5l-6.8 3.9v-7.8l6.8-3.9v7.8zm-8 4.6l-6.8-3.9v-7.8l6.8 3.9v7.8zm.8-13.8l6.8-3.9 6.8 3.9-6.8 3.9-6.8-3.9z"/>
-            </svg>
+            <img src="/logo/nodejs.png" alt="Node.js" className="w-7 h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <span className="text-sm font-semibold text-slate-700">Node.js</span>
           </div>
 
           <div className="flex items-center space-x-3">
-            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-slate-800">
-              <path d="M24 11.59H0v.82h24v-.82zm0-5.65H0v.82h24v-.82zm0 11.3H0v.82h24v-.82z"/>
-            </svg>
+            <img src="/logo/expressjs.png" alt="Express" className="w-7 h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <span className="text-sm font-semibold text-slate-700">Express</span>
           </div>
 
           <div className="flex items-center space-x-3">
-            <svg viewBox="0 0 24 24" className="w-7 h-7">
-              <path d="M11.97 0C5.3 0 5.4 2.87 5.4 2.87v2.2h6.73v.96H5.4v5.33s-.08 2.88 2.8 2.88h1.66v-1.63c0-1.83 1.5-3.4 3.3-3.4h5.2s2.83-.08 2.83-2.8V5.63s.1-2.8-2.8-2.8V4.5c0-1.84-1.5-3.4-3.3-3.4H12z" fill="#3776AB"/>
-              <path d="M12.03 24c6.67 0 6.6-2.87 6.6-2.87v-2.2H11.9v-.96h6.73V12.6s.08-2.88-2.8-2.88h-1.66v1.63c0 1.83-1.5 3.4-3.32 3.4h-5.2s-2.83.08-2.83 2.8v3.62s-.1 2.8 2.8 2.8V19.5c0 1.84 1.5 3.4 3.3 3.4h3.1z" fill="#FFD343"/>
-              <circle cx="9" cy="3.5" r="0.75" fill="#fff"/>
-              <circle cx="15" cy="20.5" r="0.75" fill="#fff"/>
-            </svg>
+            <img src="/logo/python.png" alt="Python" className="w-7 h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <span className="text-sm font-semibold text-slate-700">Python</span>
           </div>
 
           <div className="flex items-center space-x-3">
-            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-[#00758F]">
-              <path d="M12.117 12.002c-.361 0-.655-.294-.655-.655s.294-.655.655-.655c.361 0 .655.294.655.655s-.294.655-.655.655zm.07 10c-5.514 0-10-4.486-10-10s4.486-10 10-10 10 4.486 10 10-4.486 10-10 10zM12 3a9 9 0 109 9 9 9 0 00-9-9z"/>
-            </svg>
+            <img src="/logo/mysql.png" alt="MySQL" className="w-7 h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <span className="text-sm font-semibold text-slate-700">MySQL</span>
           </div>
 
           <div className="flex items-center space-x-3">
-            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-[#38BDF8]">
-              <path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8 0.913 0.228 1.565 0.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6 4.8-1.2 1.6-2.6 2.2-4.2 1.8-0.913-0.228-1.565-0.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8 0.913 0.228 1.565 0.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-0.913-0.228-1.565-0.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z"/>
-            </svg>
+            <img src="/logo/tailwindcss.png" alt="Tailwind CSS" className="w-7 h-7 object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <span className="text-sm font-semibold text-slate-700">Tailwind CSS</span>
           </div>
         </div>

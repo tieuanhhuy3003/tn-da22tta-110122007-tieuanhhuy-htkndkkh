@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 
 const AdminSidebar: React.FC = () => {
   const location = useLocation();
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
 
   const getLinkClasses = (path: string) => {
     const baseClasses = "flex items-center px-4 py-3 rounded-xl text-sm font-semibold transition duration-150";
@@ -21,7 +21,8 @@ const AdminSidebar: React.FC = () => {
     { path: '/admin/students', label: 'Quản lý học viên' },
     { path: '/admin/enrollments', label: 'Quản lý đăng ký' },
     { path: '/admin/ratings', label: 'Quản lý đánh giá' },
-    { path: '/admin/recommendations', label: 'Quản lý khuyến nghị' },
+    { path: '/admin/instructors', label: 'Thông tin giảng viên' },
+    ...(user?.role === 'admin' ? [{ path: '/admin/recommendations', label: 'Quản lý khuyến nghị' }] : []),
   ];
 
   return (

@@ -166,7 +166,12 @@ ML Service (Python)  ──(Port 8000)──> Xử lý thuật toán gợi ý (S
 * **Mật khẩu**: `123456`
 * **Đường dẫn quản trị**: Truy cập trực tiếp tại nút "Quản lý" ở góc trên cùng hoặc qua đường dẫn `/admin`.
 
-### 2. Tài khoản Học viên mẫu (Student)
+### 2. Tài khoản Nhân viên (Staff)
+* **Email**: `staff@gmail.com`
+* **Mật khẩu**: `123456`
+* **Quyền hạn**: Có quyền quản lý toàn bộ các danh mục nghiệp vụ (ngành học, khóa học, đánh giá, đăng ký, học viên) nhưng không có quyền xem hay thao tác ở mục Quản lý khuyến nghị hệ thống.
+
+### 3. Tài khoản Học viên mẫu (Student)
 * **Tài khoản mặc định**: Email `student1@gmail.com` / Mật khẩu `123456`.
 * **Tài khoản thực nghiệm Ngoại ngữ (User 7 & 8)**:
   * **Nguyễn An**: Email `hocvien_hung@example.com` / Mật khẩu `123456`. (Hồ sơ thực nghiệm: Chỉ đăng ký/đánh giá *Tiếng Anh giao tiếp* & *TOEIC* để nhận gợi ý chính xác khóa *Tiếng Nhật N5*).

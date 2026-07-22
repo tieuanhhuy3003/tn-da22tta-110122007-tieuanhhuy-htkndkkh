@@ -1,40 +1,46 @@
 const express = require('express');
 const controller = require('../controllers/AdminController');
-const { authRequired, adminRequired } = require('../middleware/auth');
+const { authRequired, adminRequired, staffOrAdminRequired } = require('../middleware/auth');
 
 const router = express.Router();
 
 // Dashboard
-router.get('/dashboard', authRequired, adminRequired, controller.dashboard);
+router.get('/dashboard', authRequired, staffOrAdminRequired, controller.dashboard);
 
 // Major Management
-router.get('/majors', authRequired, adminRequired, controller.getMajors);
-router.post('/majors', authRequired, adminRequired, controller.createMajor);
-router.put('/majors/:id', authRequired, adminRequired, controller.updateMajor);
-router.delete('/majors/:id', authRequired, adminRequired, controller.deleteMajor);
+router.get('/majors', authRequired, staffOrAdminRequired, controller.getMajors);
+router.post('/majors', authRequired, staffOrAdminRequired, controller.createMajor);
+router.put('/majors/:id', authRequired, staffOrAdminRequired, controller.updateMajor);
+router.delete('/majors/:id', authRequired, staffOrAdminRequired, controller.deleteMajor);
 
 // File Upload
-router.post('/upload', authRequired, adminRequired, controller.uploadFile);
+router.post('/upload', authRequired, staffOrAdminRequired, controller.uploadFile);
 
 // Course Management
-router.get('/courses', authRequired, adminRequired, controller.getCourses);
-router.post('/courses', authRequired, adminRequired, controller.createCourse);
-router.put('/courses/:id', authRequired, adminRequired, controller.updateCourse);
-router.delete('/courses/:id', authRequired, adminRequired, controller.deleteCourse);
+router.get('/courses', authRequired, staffOrAdminRequired, controller.getCourses);
+router.post('/courses', authRequired, staffOrAdminRequired, controller.createCourse);
+router.put('/courses/:id', authRequired, staffOrAdminRequired, controller.updateCourse);
+router.delete('/courses/:id', authRequired, staffOrAdminRequired, controller.deleteCourse);
 
 // User Management
-router.get('/users', authRequired, adminRequired, controller.getUsers);
-router.delete('/users/:id', authRequired, adminRequired, controller.deleteUser);
-router.put('/users/:id/lock', authRequired, adminRequired, controller.lockUser);
-router.put('/users/:id/unlock', authRequired, adminRequired, controller.unlockUser);
+router.get('/users', authRequired, staffOrAdminRequired, controller.getUsers);
+router.delete('/users/:id', authRequired, staffOrAdminRequired, controller.deleteUser);
+router.put('/users/:id/lock', authRequired, staffOrAdminRequired, controller.lockUser);
+router.put('/users/:id/unlock', authRequired, staffOrAdminRequired, controller.unlockUser);
 
 // Enrollment Management
-router.get('/enrollments', authRequired, adminRequired, controller.getEnrollments);
-router.put('/enrollments/:id/status', authRequired, adminRequired, controller.updateEnrollmentStatus);
+router.get('/enrollments', authRequired, staffOrAdminRequired, controller.getEnrollments);
+router.put('/enrollments/:id/status', authRequired, staffOrAdminRequired, controller.updateEnrollmentStatus);
 
 // Ratings Management
-router.get('/ratings', authRequired, adminRequired, controller.getRatings);
-router.delete('/ratings/:id', authRequired, adminRequired, controller.deleteRating);
+router.get('/ratings', authRequired, staffOrAdminRequired, controller.getRatings);
+router.delete('/ratings/:id', authRequired, staffOrAdminRequired, controller.deleteRating);
+
+// Instructor Info
+router.get('/instructors', authRequired, staffOrAdminRequired, controller.getInstructors);
+router.post('/instructors', authRequired, staffOrAdminRequired, controller.createInstructor);
+router.put('/instructors/:id', authRequired, staffOrAdminRequired, controller.updateInstructor);
+router.delete('/instructors/:id', authRequired, staffOrAdminRequired, controller.deleteInstructor);
 
 // Recommendation Management
 router.get('/recommendations', authRequired, adminRequired, controller.getRecommendations);

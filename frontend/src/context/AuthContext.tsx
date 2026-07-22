@@ -5,7 +5,7 @@ interface User {
   user_id: number;
   full_name: string;
   email: string;
-  role: 'user' | 'admin';
+  role: 'user' | 'admin' | 'staff';
   phone_number?: string | null;
   avatar_url?: string | null;
 }

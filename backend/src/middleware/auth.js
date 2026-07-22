@@ -24,4 +24,11 @@ function adminRequired(req, res, next) {
   return next();
 }
 
-module.exports = { authRequired, adminRequired };
+function staffOrAdminRequired(req, res, next) {
+  if (!req.user || (req.user.role !== 'admin' && req.user.role !== 'staff')) {
+    return res.status(403).json({ message: 'Access denied' });
+  }
+  return next();
+}
+
+module.exports = { authRequired, adminRequired, staffOrAdminRequired };

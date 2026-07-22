@@ -96,7 +96,7 @@ const Navbar: React.FC = () => {
                     >
                       Xem hồ sơ
                     </Link>
-                    {user.role === 'admin' && (
+                    {(user.role === 'admin' || user.role === 'staff') && (
                       <Link
                         to="/admin"
                         className="block px-4 py-2.5 text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/80 transition-colors duration-200"
@@ -197,7 +197,7 @@ const Navbar: React.FC = () => {
                 )}
                 <span>Hồ sơ</span>
               </Link>
-              {user.role === 'admin' && (
+              {(user.role === 'admin' || user.role === 'staff') && (
                 <Link
                   to="/admin"
                   onClick={() => setIsOpen(false)}

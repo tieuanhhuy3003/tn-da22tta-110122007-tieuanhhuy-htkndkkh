@@ -283,7 +283,7 @@ const ProfilePage: React.FC = () => {
                     <input
                       type="text"
                       className="w-full px-4 py-2.5 border border-slate-200 rounded-none text-sm bg-slate-100 text-slate-500 cursor-not-allowed"
-                      value={user?.role === 'admin' ? 'Quản trị viên' : 'Học viên'}
+                      value={user?.role === 'admin' ? 'Quản trị viên' : user?.role === 'staff' ? 'Nhân viên' : 'Học viên'}
                       disabled
                     />
                   </div>

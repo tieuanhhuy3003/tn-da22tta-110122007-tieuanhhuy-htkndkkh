@@ -723,6 +723,62 @@ async function getRecommendationInputData(req, res) {
   }
 }
 
+async function getInstructors(req, res) {
+  try {
+    const [rows] = await pool.query('SELECT instructor_id AS id, name, title, specialty, email, phone, bio FROM instructors ORDER BY instructor_id DESC');
+    return res.json(rows);
+  } catch (err) {
+    console.error('Get instructors error:', err);
+    return res.status(500).json({ message: 'Lỗi server' });
+  }
+}
+
+async function createInstructor(req, res) {
+  try {
+    const { name, title, specialty, email, phone, bio } = req.body;
+    if (!name || !title) {
+      return res.status(400).json({ message: 'Tên và Học hàm/Học vị là bắt buộc' });
+    }
+    const [result] = await pool.query(
+      'INSERT INTO instructors (name, title, specialty, email, phone, bio) VALUES (?, ?, ?, ?, ?, ?)',
+      [name, title, specialty || '', email || '', phone || '', bio || '']
+    );
+    return res.status(201).json({ id: result.insertId, message: 'Thêm giảng viên thành công' });
+  } catch (err) {
+    console.error('Create instructor error:', err);
+    return res.status(500).json({ message: 'Lỗi server' });
+  }
+}
+
+async function updateInstructor(req, res) {
+  try {
+    const { id } = req.params;
+    const { name, title, specialty, email, phone, bio } = req.body;
+    if (!name || !title) {
+      return res.status(400).json({ message: 'Tên và Học hàm/Học vị là bắt buộc' });
+    }
+    await pool.query(
+      'UPDATE instructors SET name = ?, title = ?, specialty = ?, email = ?, phone = ?, bio = ? WHERE instructor_id = ?',
+      [name, title, specialty || '', email || '', phone || '', bio || '', id]
+    );
+    return res.json({ message: 'Cập nhật giảng viên thành công' });
+  } catch (err) {
+    console.error('Update instructor error:', err);
+    return res.status(500).json({ message: 'Lỗi server' });
+  }
+}
+
+async function deleteInstructor(req, res) {
+  try {
+    const { id } = req.params;
+    await pool.query('DELETE FROM instructors WHERE instructor_id = ?', [id]);
+    return res.json({ message: 'Xóa giảng viên thành công' });
+  } catch (err) {
+    console.error('Delete instructor error:', err);
+    return res.status(500).json({ message: 'Lỗi server' });
+  }
+}
+
 module.exports = {
   dashboard,
   getMajors,
@@ -747,5 +803,9 @@ module.exports = {
   getRecommendationStatus,
   retrainRecommendationModel,
   getRecommendationStats,
-  getRecommendationInputData
+  getRecommendationInputData,
+  getInstructors,
+  createInstructor,
+  updateInstructor,
+  deleteInstructor
 };

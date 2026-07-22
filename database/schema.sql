@@ -16,7 +16,7 @@ CREATE TABLE users (
   phone_number VARCHAR(20),
   avatar_url VARCHAR(500),
   password_hash VARCHAR(255) NOT NULL,
-  role ENUM('user', 'admin') DEFAULT 'user',
+  role ENUM('user', 'admin', 'staff') DEFAULT 'user',
   status ENUM('active', 'locked') DEFAULT 'active',
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -229,4 +229,22 @@ INSERT INTO favorites (user_id, course_id) VALUES
 (2, 5),
 (2, 6),
 (3, 1),
-(3, 16);
+(3, 16);
+
+-- 11. BẢNG GIẢNG VIÊN (INSTRUCTORS TABLE)
+CREATE TABLE IF NOT EXISTS instructors (
+  instructor_id INT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(255) NOT NULL,
+  title VARCHAR(255) NOT NULL,
+  specialty VARCHAR(255),
+  email VARCHAR(255),
+  phone VARCHAR(20),
+  bio LONGTEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO instructors (name, title, specialty, email, phone, bio) VALUES
+('TS. Lê Mạnh Hùng', 'Tiến sĩ Khoa học Máy tính', 'Python, Machine Learning & Trí tuệ nhân tạo', 'hung.le@onlinelearning.edu.vn', '0912.345.678', 'Tiến sĩ Khoa học Máy tính với 12 năm kinh nghiệm giảng dạy và phát triển các hệ thống Python quy mô lớn. Cựu kỹ sư phần mềm cao cấp tại tập đoàn công nghệ đa quốc gia.'),
+('ThS. Trần Hoàng Nam', 'Thạc sĩ Kỹ thuật Phần mềm', 'ReactJS, NodeJS & Fullstack Development', 'nam.tran@onlinelearning.edu.vn', '0988.765.432', 'Chuyên gia phát triển ứng dụng web với hơn 8 năm kinh nghiệm thực chiến trong các dự án quy mô lớn cho thị trường Mỹ và Nhật. Fullstack Tech Lead tại công ty công nghệ phần mềm hàng đầu.'),
+('Cô Nguyễn Thu Thủy', 'Thạc sĩ Giảng dạy tiếng Anh (TESOL)', 'IELTS, TOEIC & Tiếng Anh giao tiếp', 'thuy.nguyen@onlinelearning.edu.vn', '0909.123.456', 'Thạc sĩ TESOL tại Đại học Melbourne (Australia). Giảng viên ngôn ngữ kỳ cựu với hơn 7 năm kinh nghiệm luyện thi, giúp hàng ngàn học viên đạt mục tiêu ngôn ngữ.'),
+('ThS. Nguyễn Văn Bình', 'Thạc sĩ Quản trị Kinh doanh & UI/UX', 'Thiết kế đồ họa, UI/UX & Marketing', 'binh.nguyen@onlinelearning.edu.vn', '0933.456.789', 'Thạc sĩ với hơn 10 năm kinh nghiệm trong ngành thiết kế và kinh doanh. Giảng viên tâm huyết, đã đào tạo hơn 15,000 học viên trực tuyến và trực tiếp tại các viện công nghệ uy tín.');

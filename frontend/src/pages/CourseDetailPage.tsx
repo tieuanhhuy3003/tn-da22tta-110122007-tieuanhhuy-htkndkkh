@@ -5,6 +5,104 @@ import { useAuth } from '../context/AuthContext';
 import SimilarCourses from '../components/SimilarCourses';
 import RecommendedCourses from '../components/RecommendedCourses';
 
+const getRichCourseDetails = (title: string) => {
+  const t = title.toLowerCase();
+  
+  // Default values
+  let outcomes = [
+    "Nắm vững các khái niệm nền tảng và tư duy phát triển cốt lõi",
+    "Áp dụng kiến thức vào xây dựng các dự án thực tế",
+    "Phát triển kỹ năng tự giải quyết vấn đề và gỡ lỗi (debugging)",
+    "Chuẩn bị đầy đủ hành trang kiến thức cho các cấp độ chuyên sâu tiếp theo"
+  ];
+  let requirements = [
+    "Máy tính có kết nối Internet",
+    "Có kiến thức tin học văn phòng cơ bản",
+    "Tinh thần tự giác và ham học hỏi"
+  ];
+  let syllabus = [
+    { title: "Phần 1: Giới thiệu tổng quan và Thiết lập môi trường", lessons: ["Bài 1: Giới thiệu khóa học và phương pháp học", "Bài 2: Cài đặt công cụ và môi trường phát triển", "Bài 3: Viết chương trình đầu tiên"] },
+    { title: "Phần 2: Kiến thức cốt lõi và Thực hành nền tảng", lessons: ["Bài 4: Các cấu trúc cơ bản và biến số", "Bài 5: Xử lý logic và vòng lặp", "Bài 6: Cấu trúc dữ liệu thông dụng"] },
+    { title: "Phần 3: Xây dựng dự án mẫu (Mini Project)", lessons: ["Bài 7: Thiết kế kiến trúc dự án thực nghiệm", "Bài 8: Triển khai viết mã nguồn chính", "Bài 9: Hoàn thiện, gỡ lỗi và tối ưu hóa dự án"] },
+    { title: "Phần 4: Tổng kết và Định hướng phát triển chuyên sâu", lessons: ["Bài 10: Tổng kết toàn bộ kiến thức cốt lõi", "Bài 11: Chia sẻ tài nguyên tự học nâng cao", "Bài 12: Đánh giá cuối khóa và trao chứng nhận"] }
+  ];
+  let instructor = {
+    name: "ThS. Nguyễn Văn Bình",
+    title: "Chuyên gia với hơn 10 năm kinh nghiệm trong ngành",
+    bio: "Giảng viên tâm huyết, đã đào tạo hơn 15,000 học viên trực tuyến và trực tiếp tại các viện công nghệ uy tín."
+  };
+
+  if (t.includes('python')) {
+    outcomes = [
+      "Lập trình thành thạo ngôn ngữ Python từ cơ bản đến nâng cao",
+      "Hiểu rõ lập trình hướng đối tượng (OOP) và ứng dụng thực tiễn trong Python",
+      "Tự viết các kịch bản tự động hóa, crawl dữ liệu web và phân tích dữ liệu cơ bản",
+      "Làm việc tốt với cấu trúc dữ liệu phức tạp, xử lý ngoại lệ và tối ưu hóa mã nguồn"
+    ];
+    requirements = [
+      "Không yêu cầu kiến thức lập trình trước đó (phù hợp cho người mới bắt đầu)",
+      "Máy tính cài đặt hệ điều hành Windows, macOS hoặc Linux"
+    ];
+    syllabus = [
+      { title: "Phần 1: Nhập môn Python & Thiết lập môi trường", lessons: ["Bài 1: Tại sao nên học Python trong thời đại số?", "Bài 2: Hướng dẫn cài đặt Python 3 và VS Code", "Bài 3: Viết chương trình Hello World đầu tiên"] },
+      { title: "Phần 2: Cú pháp Python cơ bản & Cấu trúc điều khiển", lessons: ["Bài 4: Biến, Kiểu dữ liệu và Toán tử", "Bài 5: Cấu trúc điều kiện If - Else", "Bài 6: Vòng lặp For, While và Cách kiểm soát luồng"] },
+      { title: "Phần 3: Cấu trúc dữ liệu & Hàm (Functions)", lessons: ["Bài 7: Khám phá List, Tuple, Dictionary và Set", "Bài 8: Cách định nghĩa và sử dụng Hàm", "Bài 9: Phạm vi biến (Scope) và Hàm Lambda"] },
+      { title: "Phần 4: Lập trình hướng đối tượng (OOP) & Xử lý File", lessons: ["Bài 10: Lớp (Class) và Đối tượng (Object) trong Python", "Bài 11: Kế thừa, Đa hình và Đóng gói", "Bài 12: Đọc/Ghi file txt, csv, json và Xử lý ngoại lệ (Try-Except)"] }
+    ];
+    instructor = {
+      name: "TS. Lê Mạnh Hùng",
+      title: "Cựu kỹ sư phần mềm cao cấp tại tập đoàn công nghệ đa quốc gia",
+      bio: "Tiến sĩ Khoa học Máy tính với 12 năm kinh nghiệm giảng dạy và phát triển các hệ thống Python quy mô lớn."
+    };
+  } else if (t.includes('react') || t.includes('node') || t.includes('c#') || t.includes('java')) {
+    outcomes = [
+      "Nắm vững tư duy thiết kế hệ thống và cấu trúc mã nguồn chuyên nghiệp",
+      "Xây dựng thành thạo các ứng dụng web hiện đại (SPA với React hoặc REST API với Node.js)",
+      "Quản lý tốt trạng thái ứng dụng, định tuyến và tích hợp cơ sở dữ liệu",
+      "Triển khai (deploy) sản phẩm hoàn chỉnh lên các dịch vụ đám mây thực tế"
+    ];
+    requirements = [
+      "Đã có kiến thức nền tảng về HTML, CSS và JavaScript cơ bản",
+      "Máy tính cá nhân cài đặt sẵn môi trường Node.js và trình duyệt Chrome"
+    ];
+    syllabus = [
+      { title: "Phần 1: Khởi động dự án & Kiến trúc nền tảng", lessons: ["Bài 1: Khái niệm phát triển ứng dụng Web hiện đại", "Bài 2: Khởi tạo dự án và quản lý thư viện npm", "Bài 3: Cấu hình cấu trúc thư mục chuẩn dự án"] },
+      { title: "Phần 2: Lập trình thành phần cốt lõi", lessons: ["Bài 4: Xây dựng các components/controllers đầu tiên", "Bài 5: Quản lý luồng dữ liệu và trạng thái ứng dụng", "Bài 6: Tương tác bất đồng bộ và gọi API"] },
+      { title: "Phần 3: Bảo mật, Xác thực & Kết nối CSDL", lessons: ["Bài 7: Thiết kế cơ sở dữ liệu kết nối", "Bài 8: Cơ chế xác thực người dùng bằng JWT", "Bài 9: Xử lý lỗi bảo mật và kiểm tra đầu vào"] },
+      { title: "Phần 4: Kiểm thử và Phát hành ứng dụng", lessons: ["Bài 10: Viết kiểm thử đơn vị (Unit Test)", "Bài 11: Tối ưu hóa hiệu năng tải trang và xử lý concurrent", "Bài 12: Hướng dẫn Deploy dự án lên môi trường Cloud"] }
+    ];
+    instructor = {
+      name: "ThS. Trần Hoàng Nam",
+      title: "Fullstack Tech Lead tại công ty công nghệ phần mềm hàng đầu",
+      bio: "Chuyên gia phát triển ứng dụng web với hơn 8 năm kinh nghiệm thực chiến trong các dự án quy mô lớn cho thị trường Mỹ và Nhật."
+    };
+  } else if (t.includes('english') || t.includes('toeic') || t.includes('ielts') || t.includes('tiếng')) {
+    outcomes = [
+      "Tự tin giao tiếp trôi chảy các chủ đề thông dụng trong đời sống và công việc",
+      "Nâng cao toàn diện 4 kỹ năng (Nghe, Nói, Đọc, Viết) theo chuẩn quốc tế",
+      "Nắm vững các phương pháp làm bài thi hiệu quả để đạt điểm số mong muốn",
+      "Xây dựng vốn từ vựng phong phú và phản xạ ngôn ngữ tự nhiên không cần dịch nhẩm"
+    ];
+    requirements = [
+      "Dành cho mọi trình độ từ mất gốc đến nâng cao",
+      "Có thiết bị nghe nói tốt (tai nghe, mic) để thực hành phát âm"
+    ];
+    syllabus = [
+      { title: "Phần 1: Phát âm chuẩn hóa & Phản xạ nghe", lessons: ["Bài 1: Chuẩn hóa bảng phiên âm quốc tế IPA", "Bài 2: Kỹ thuật nối âm, nuốt âm và trọng âm", "Bài 3: Luyện nghe chủ động qua các đoạn hội thoại ngắn"] },
+      { title: "Phần 2: Từ vựng cốt lõi & Ngữ pháp ứng dụng", lessons: ["Bài 4: Các thì cơ bản và cấu trúc câu phổ biến", "Bài 5: Từ vựng theo chủ đề gia đình, công việc, du lịch", "Bài 6: Cách liên kết câu để diễn đạt ý kiến mạch lạc"] },
+      { title: "Phần 3: Chiến thuật làm bài & Thực hành chuyên sâu", lessons: ["Bài 7: Phân tích cấu trúc bài thi chuẩn hóa", "Bài 8: Mẹo quản lý thời gian khi làm bài đọc và nghe", "Bài 9: Sửa lỗi phát âm và ngữ pháp thường gặp"] },
+      { title: "Phần 4: Luyện đề & Đánh giá năng lực", lessons: ["Bài 10: Thi thử mô phỏng phòng thi thực tế", "Bài 11: Phân tích chi tiết bài thi thử và giải đáp thắc mắc", "Bài 12: Lộ trình duy trì và nâng cao phản xạ ngôn ngữ sau khóa học"] }
+    ];
+    instructor = {
+      name: "Cô Nguyễn Thu Thủy (IELTS 8.5)",
+      title: "Thạc sĩ Giảng dạy tiếng Anh (TESOL) tại Đại học Melbourne",
+      bio: "Giảng viên ngôn ngữ kỳ cựu với hơn 7 năm kinh nghiệm luyện thi, giúp hàng ngàn học viên đạt mục tiêu ngôn ngữ."
+    };
+  }
+
+  return { outcomes, requirements, syllabus, instructor };
+};
+
 const CourseDetailPage: React.FC = () => {
   const { id } = useParams();
   const { user } = useAuth();
@@ -22,6 +120,7 @@ const CourseDetailPage: React.FC = () => {
   const [recommendKey, setRecommendKey] = useState(0);
   const [isFavorited, setIsFavorited] = useState(false);
   const [showEnrollSuccessModal, setShowEnrollSuccessModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<'overview' | 'syllabus' | 'instructor'>('overview');
 
   // Kiểm tra trạng thái yêu thích từ database khi load trang
   useEffect(() => {
@@ -262,7 +361,113 @@ const CourseDetailPage: React.FC = () => {
                 className="w-full rounded-xl object-cover mb-4 max-h-[350px]"
               />
             )}
-            <p className="text-slate-655 text-sm leading-relaxed mb-6">{course.description}</p>
+            <p className="text-slate-600 text-sm leading-relaxed mb-6 bg-slate-50 p-4 border-l-4 border-accent rounded-r-lg">{course.description}</p>
+            
+            {/* Rich details tab system */}
+            <div className="mt-8 border-b border-slate-200">
+              <nav className="flex space-x-8" aria-label="Tabs">
+                <button
+                  onClick={() => setActiveTab('overview')}
+                  className={`py-4 px-1 border-b-2 font-bold text-sm cursor-pointer transition-colors duration-150 ${
+                    activeTab === 'overview'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  Tổng quan khóa học
+                </button>
+                <button
+                  onClick={() => setActiveTab('syllabus')}
+                  className={`py-4 px-1 border-b-2 font-bold text-sm cursor-pointer transition-colors duration-150 ${
+                    activeTab === 'syllabus'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  Chương trình học
+                </button>
+                <button
+                  onClick={() => setActiveTab('instructor')}
+                  className={`py-4 px-1 border-b-2 font-bold text-sm cursor-pointer transition-colors duration-150 ${
+                    activeTab === 'instructor'
+                      ? 'border-accent text-accent'
+                      : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                  }`}
+                >
+                  Giảng viên
+                </button>
+              </nav>
+            </div>
+
+            <div className="py-6">
+              {activeTab === 'overview' && (
+                <div className="space-y-6">
+                  {/* Learning Outcomes */}
+                  <div className="space-y-3">
+                    <h3 className="text-base font-bold text-slate-800 uppercase tracking-wider">Bạn sẽ học được gì?</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {getRichCourseDetails(course.title).outcomes.map((outcome, idx) => (
+                        <div key={idx} className="flex items-start space-x-2">
+                          <span className="text-emerald-500 font-bold mt-0.5">✓</span>
+                          <span className="text-slate-600 text-sm leading-relaxed">{outcome}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Requirements */}
+                  <div className="space-y-3 pt-4 border-t border-slate-100">
+                    <h3 className="text-base font-bold text-slate-800 uppercase tracking-wider">Yêu cầu khóa học</h3>
+                    <ul className="list-disc pl-5 space-y-2">
+                      {getRichCourseDetails(course.title).requirements.map((req, idx) => (
+                        <li key={idx} className="text-slate-600 text-sm leading-relaxed">{req}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'syllabus' && (
+                <div className="space-y-4">
+                  <h3 className="text-base font-bold text-slate-800 uppercase tracking-wider mb-4">Chi tiết bài học</h3>
+                  <div className="space-y-3">
+                    {getRichCourseDetails(course.title).syllabus.map((section, idx) => (
+                      <div key={idx} className="border border-slate-200 rounded-lg overflow-hidden bg-white">
+                        <div className="bg-slate-50 px-4 py-3 border-b border-slate-200">
+                          <h4 className="text-sm font-bold text-slate-800">{section.title}</h4>
+                        </div>
+                        <ul className="divide-y divide-slate-100 list-none p-0 m-0">
+                          {section.lessons.map((lesson, lIdx) => (
+                            <li key={lIdx} className="px-4 py-2.5 text-xs text-slate-600 hover:bg-slate-50/50 flex items-center justify-between">
+                              <span className="flex items-center space-x-2">
+                                <span className="text-slate-400">▶</span>
+                                <span>{lesson}</span>
+                              </span>
+                              <span className="text-[10px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full font-medium">Video</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'instructor' && (
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-6 flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
+                  <div className="w-20 h-20 bg-slate-200 border border-slate-350 rounded-full flex items-center justify-center text-2xl shrink-0 shadow-inner">
+                    👨‍🏫
+                  </div>
+                  <div className="space-y-2 text-center sm:text-left">
+                    <h4 className="text-base font-extrabold text-slate-800">{getRichCourseDetails(course.title).instructor.name}</h4>
+                    <p className="text-xs font-semibold text-accent">{getRichCourseDetails(course.title).instructor.title}</p>
+                    <p className="text-xs text-slate-500 leading-relaxed pt-2 border-t border-slate-200">
+                      {getRichCourseDetails(course.title).instructor.bio}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Rating & Price Info Bar */}

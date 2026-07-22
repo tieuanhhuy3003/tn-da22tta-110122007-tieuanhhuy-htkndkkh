@@ -17,6 +17,7 @@ import AdminStudents from './pages/AdminStudents';
 import AdminEnrollments from './pages/AdminEnrollments';
 import AdminRatings from './pages/AdminRatings';
 import AdminRecommendations from './pages/AdminRecommendations';
+import AdminInstructors from './pages/AdminInstructors';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import ScrollToTopButton from './components/ScrollToTopButton';
@@ -34,7 +35,7 @@ const AppContent: React.FC = () => {
           <Route
             path="/admin"
             element={
-              <ProtectedRoute adminOnly>
+              <ProtectedRoute adminOnly staffAllowed>
                 <AdminDashboard />
               </ProtectedRoute>
             }
@@ -42,7 +43,7 @@ const AppContent: React.FC = () => {
           <Route
             path="/admin/majors"
             element={
-              <ProtectedRoute adminOnly>
+              <ProtectedRoute adminOnly staffAllowed>
                 <AdminMajors />
               </ProtectedRoute>
             }
@@ -50,7 +51,7 @@ const AppContent: React.FC = () => {
           <Route
             path="/admin/courses"
             element={
-              <ProtectedRoute adminOnly>
+              <ProtectedRoute adminOnly staffAllowed>
                 <AdminCourses />
               </ProtectedRoute>
             }
@@ -58,7 +59,7 @@ const AppContent: React.FC = () => {
           <Route
             path="/admin/students"
             element={
-              <ProtectedRoute adminOnly>
+              <ProtectedRoute adminOnly staffAllowed>
                 <AdminStudents />
               </ProtectedRoute>
             }
@@ -66,7 +67,7 @@ const AppContent: React.FC = () => {
           <Route
             path="/admin/enrollments"
             element={
-              <ProtectedRoute adminOnly>
+              <ProtectedRoute adminOnly staffAllowed>
                 <AdminEnrollments />
               </ProtectedRoute>
             }
@@ -74,8 +75,16 @@ const AppContent: React.FC = () => {
           <Route
             path="/admin/ratings"
             element={
-              <ProtectedRoute adminOnly>
+              <ProtectedRoute adminOnly staffAllowed>
                 <AdminRatings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/instructors"
+            element={
+              <ProtectedRoute adminOnly staffAllowed>
+                <AdminInstructors />
               </ProtectedRoute>
             }
           />

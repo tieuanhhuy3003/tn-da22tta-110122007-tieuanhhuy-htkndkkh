@@ -388,7 +388,8 @@ class RecommendationService:
                     'predicted_rating': pred_rating.est
                 })
 
-            predictions.sort(key=lambda x: x['predicted_rating'], reverse=True)
+            # Sắp xếp theo thứ tự ưu tiên: điểm dự đoán giảm dần, điểm đánh giá trung bình thực tế giảm dần, và số lượng học viên giảm dần
+            predictions.sort(key=lambda x: (x['predicted_rating'], float(x['rating_avg'] or 0), int(x['students_count'] or 0)), reverse=True)
 
             logger.info(f"Generated {len(predictions[:n_recommendations])} recommendations for user {user_id}")
 

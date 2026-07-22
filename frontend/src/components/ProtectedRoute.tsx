@@ -4,10 +4,11 @@ import { useAuth } from '../context/AuthContext';
 
 interface ProtectedRouteProps {
   adminOnly?: boolean;
+  staffAllowed?: boolean;
   children: React.ReactNode;
 }
 
-const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ adminOnly, children }) => {
+const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ adminOnly, staffAllowed, children }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -18,8 +19,11 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ adminOnly, children }) 
     return <Navigate to="/login" replace />;
   }
 
-  if (adminOnly && user.role !== 'admin') {
-    return <Navigate to="/" replace />;
+  if (adminOnly) {
+    const isAuthorized = user.role === 'admin' || (staffAllowed && user.role === 'staff');
+    if (!isAuthorized) {
+      return <Navigate to="/" replace />;
+    }
   }
 
   return <>{children}</>;
